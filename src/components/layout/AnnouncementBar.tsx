@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Phone, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { BRAND_PHONE_DISPLAY, BRAND_LOCATION } from "@/constants";
 import { useLanguage } from "@/context/LanguageContext";
-import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 
 export const AnnouncementBar: React.FC = () => {
   const { t, language } = useLanguage();
@@ -60,20 +59,15 @@ export const AnnouncementBar: React.FC = () => {
           </button>
         </div>
 
-        {/* Right: Phone & Language Switcher at the top right */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="hidden md:flex items-center gap-1.5 text-neutral-300">
-            <Phone className="w-3 h-3 text-emerald-400" />
-            <a
-              href="tel:8801779799197"
-              className="font-semibold text-white hover:text-emerald-400 transition-colors text-[11px]"
-            >
-              {BRAND_PHONE_DISPLAY}
-            </a>
-          </div>
-
-          {/* Top Right Language Switcher */}
-          <LanguageSwitcher variant="announcement" />
+        {/* Right: Phone (desktop) */}
+        <div className="hidden md:flex items-center gap-1.5 text-neutral-300 shrink-0">
+          <Phone className="w-3 h-3 text-emerald-400" />
+          <a
+            href="tel:8801779799197"
+            className="font-semibold text-white hover:text-emerald-400 transition-colors text-[11px]"
+          >
+            {BRAND_PHONE_DISPLAY}
+          </a>
         </div>
       </div>
     </aside>

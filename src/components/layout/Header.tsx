@@ -116,8 +116,8 @@ export const Header: React.FC = () => {
                 <span>{t("searchButton")}</span>
               </button>
 
-              {/* Language Switcher on sm+ (mobile uses AnnouncementBar switcher) */}
-              <LanguageSwitcher className="hidden sm:inline-flex" />
+              {/* Language Switcher on Desktop (lg+) only — keeps mobile header clean for logo */}
+              <LanguageSwitcher className="hidden lg:inline-flex" />
 
               {/* Visible Login / Admin Button (All viewports) */}
               <Link
