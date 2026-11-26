@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useCategories } from "@/hooks/useCategories";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -27,7 +27,6 @@ export const DesktopNavigation: React.FC = () => {
         {t("home")}
       </Link>
 
-      {/* Ladies Collection Menu with Dropdown */}
       <div
         className="relative"
         onMouseEnter={() => setLadiesOpen(true)}
@@ -42,9 +41,6 @@ export const DesktopNavigation: React.FC = () => {
           }`}
         >
           <span>{t("ladiesCollection")}</span>
-          <span className="text-[10px] bg-brand-accent-soft text-brand-accent font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
-            Primary
-          </span>
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform duration-200 ${
               ladiesOpen ? "rotate-180 text-brand-accent" : "text-gray-400"
@@ -52,28 +48,19 @@ export const DesktopNavigation: React.FC = () => {
           />
         </Link>
 
-        {/* Dropdown Menu */}
-        {ladiesOpen && (
-          <div className="absolute top-full left-0 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="px-4 pb-2 border-b border-gray-100 mb-1">
-              <p className="text-xs font-semibold text-brand-accent uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> {t("ladiesCollection")}
-              </p>
-            </div>
+        {ladiesOpen && ladiesCategories.length > 0 && (
+          <div className="absolute top-full left-0 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
             <div className="space-y-0.5 px-2">
               {ladiesCategories.map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="flex items-center justify-between px-3 py-2 text-sm text-gray-700 hover:text-brand-accent hover:bg-brand-surface rounded-xl transition-colors"
+                  className="block px-3 py-2 text-sm text-gray-700 hover:text-brand-accent hover:bg-brand-surface rounded-xl transition-colors font-medium"
                 >
-                  <span className="font-medium">{cat.name}</span>
-                  <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-md">
-                    {cat.tagline || `${cat.itemCount} items`}
-                  </span>
+                  {cat.name}
                 </Link>
               ))}
-              <div className="pt-2 mt-1 border-t border-gray-100">
+              <div className="pt-1.5 mt-1 border-t border-gray-100">
                 <Link
                   to="/products?gender=women"
                   className="block px-3 py-1.5 text-xs font-bold text-center text-brand-accent hover:underline"
@@ -86,7 +73,6 @@ export const DesktopNavigation: React.FC = () => {
         )}
       </div>
 
-      {/* Direct link for Three Piece (Top priority) */}
       <Link
         to="/category/three-piece"
         className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
@@ -109,7 +95,6 @@ export const DesktopNavigation: React.FC = () => {
         {t("saree")}
       </Link>
 
-      {/* Men's Collection Dropdown */}
       <div
         className="relative"
         onMouseEnter={() => setMensOpen(true)}
@@ -131,24 +116,16 @@ export const DesktopNavigation: React.FC = () => {
           />
         </Link>
 
-        {mensOpen && (
-          <div className="absolute top-full left-0 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="px-4 pb-2 border-b border-gray-100 mb-1">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                {t("mensCollection")}
-              </p>
-            </div>
+        {mensOpen && mensCategories.length > 0 && (
+          <div className="absolute top-full left-0 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
             <div className="space-y-0.5 px-2">
               {mensCategories.map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="flex items-center justify-between px-3 py-2 text-sm text-gray-700 hover:text-brand-accent hover:bg-brand-surface rounded-xl transition-colors"
+                  className="block px-3 py-2 text-sm text-gray-700 hover:text-brand-accent hover:bg-brand-surface rounded-xl transition-colors font-medium"
                 >
-                  <span className="font-medium">{cat.name}</span>
-                  <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-md">
-                    {cat.tagline || "Available"}
-                  </span>
+                  {cat.name}
                 </Link>
               ))}
             </div>

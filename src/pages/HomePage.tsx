@@ -135,12 +135,10 @@ export const HomePage: React.FC = () => {
 
       {/* 3. Products: Ladies New Arrivals */}
       {ladiesNewArrivals.length > 0 && (
-        <section className="py-8 sm:py-14 bg-white">
+        <section className="py-7 sm:py-11 bg-white">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <SectionHeader
-              tag={t("freshInStore")}
               title={t("ladiesNewArrivals")}
-              subtitle={t("ladiesNewArrivalsSub")}
               viewAllLink="/products?gender=women&sortBy=newest"
               viewAllText={t("seeAll")}
             />
@@ -151,12 +149,10 @@ export const HomePage: React.FC = () => {
 
       {/* 4. Three Piece Collection (Top Priority Highlight) */}
       {threePieceList.length > 0 && (
-        <section className="py-8 sm:py-14 bg-brand-surface border-y border-gray-100">
+        <section className="py-7 sm:py-11 bg-brand-surface border-y border-gray-100">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <SectionHeader
-              tag={t("topPriority")}
               title={t("threePieceTitle")}
-              subtitle={t("threePieceSub")}
               viewAllLink="/category/three-piece"
               viewAllText={t("seeAll")}
             />
@@ -170,12 +166,10 @@ export const HomePage: React.FC = () => {
 
       {/* 6. One Piece & Kurti Collection */}
       {kurtiAndGowns.length > 0 && (
-        <section className="py-8 sm:py-14 bg-white">
+        <section className="py-7 sm:py-11 bg-white">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <SectionHeader
-              tag={t("everydayParty")}
               title={t("kurtiTitle")}
-              subtitle={t("kurtiSub")}
               viewAllLink="/category/kurti"
               viewAllText={t("seeAll")}
             />
@@ -186,12 +180,10 @@ export const HomePage: React.FC = () => {
 
       {/* 7. Men's Essentials (Tangail Lungi, Shirts, Formal Pants) */}
       {mensEssentials.length > 0 && (
-        <section className="py-8 sm:py-14 bg-brand-surface border-t border-gray-100">
+        <section className="py-7 sm:py-11 bg-brand-surface border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <SectionHeader
-              tag={t("tangailHeritage")}
               title={t("mensEssentialsTitle")}
-              subtitle={t("mensEssentialsSub")}
               viewAllLink="/products?gender=men"
               viewAllText={t("seeAll")}
             />
@@ -202,12 +194,10 @@ export const HomePage: React.FC = () => {
 
       {/* 8. Best Sellers */}
       {bestSellers.length > 0 && (
-        <section className="py-8 sm:py-14 bg-white border-t border-gray-100">
+        <section className="py-7 sm:py-11 bg-white border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <SectionHeader
-              tag={t("topPriority")}
               title={t("bestSellersTitle")}
-              subtitle={t("bestSellersSub")}
               viewAllLink="/products?sortBy=featured"
               viewAllText={t("seeAll")}
             />

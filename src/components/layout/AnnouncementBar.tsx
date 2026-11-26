@@ -8,7 +8,7 @@ export const AnnouncementBar: React.FC = () => {
   const { t, language } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const messages: string[] = t("announcements") || [];
+  const messages: readonly string[] = t("announcements") || [];
 
   useEffect(() => {
     if (!messages.length) return;

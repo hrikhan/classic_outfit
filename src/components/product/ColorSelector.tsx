@@ -1,5 +1,6 @@
 import React from "react";
 import { Check } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ColorSelectorProps {
   colors: string[];
@@ -12,17 +13,16 @@ export const ColorSelector: React.FC<ColorSelectorProps> = ({
   selectedColor,
   onSelectColor,
 }) => {
+  const { t } = useLanguage();
   if (!colors || colors.length === 0) return null;
 
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
         <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
-          Color Variant
+          {t("selectColor")}
         </label>
-        <span className="text-xs text-brand-muted">
-          Selected: <strong className="text-brand-accent">{selectedColor}</strong>
-        </span>
+        <span className="text-xs text-brand-accent font-semibold">{selectedColor}</span>
       </div>
 
       <div className="flex flex-wrap gap-2">

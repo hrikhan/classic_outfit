@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Product } from "@/types";
 import { productService } from "@/services/productService";
+import { useLanguage } from "@/context/LanguageContext";
 import { ProductGrid } from "./ProductGrid";
 import { SectionHeader } from "../common/SectionHeader";
 
@@ -13,6 +14,7 @@ export const RelatedProducts: React.FC<RelatedProductsProps> = ({
   currentProductSlug,
   categorySlug,
 }) => {
+  const { t } = useLanguage();
   const [related, setRelated] = useState<Product[]>([]);
 
   useEffect(() => {
@@ -34,12 +36,11 @@ export const RelatedProducts: React.FC<RelatedProductsProps> = ({
   if (related.length === 0) return null;
 
   return (
-    <section className="mt-16 sm:mt-24 pt-12 border-t border-gray-100">
+    <section className="mt-12 sm:mt-16 pt-10 border-t border-gray-100">
       <SectionHeader
-        title="You May Also Like"
-        subtitle="Complementary designs and similar silhouettes from our collection"
+        title={t("youMayAlsoLike")}
         viewAllLink={`/category/${categorySlug}`}
-        viewAllText="View Similar"
+        viewAllText={t("seeAll")}
       />
       <ProductGrid products={related} />
     </section>

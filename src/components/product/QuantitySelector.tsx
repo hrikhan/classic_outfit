@@ -1,5 +1,6 @@
 import React from "react";
 import { Minus, Plus } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface QuantitySelectorProps {
   quantity: number;
@@ -12,6 +13,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
   onChange,
   max = 10,
 }) => {
+  const { t } = useLanguage();
   const handleDecrement = () => {
     if (quantity > 1) onChange(quantity - 1);
   };
@@ -23,7 +25,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
   return (
     <div className="flex items-center gap-3">
       <span className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
-        Quantity
+        {t("quantity")}
       </span>
       <div className="flex items-center border border-gray-200 rounded-xl bg-white overflow-hidden shadow-xs">
         <button

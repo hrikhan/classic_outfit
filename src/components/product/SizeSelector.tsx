@@ -1,4 +1,5 @@
 import React from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface SizeSelectorProps {
   sizes: string[];
@@ -11,17 +12,16 @@ export const SizeSelector: React.FC<SizeSelectorProps> = ({
   selectedSize,
   onSelectSize,
 }) => {
+  const { t } = useLanguage();
   if (!sizes || sizes.length === 0) return null;
 
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
         <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
-          Select Size
+          {t("selectSize")}
         </label>
-        <span className="text-xs text-brand-muted">
-          Selected: <strong className="text-brand-accent">{selectedSize}</strong>
-        </span>
+        <span className="text-xs text-brand-accent font-semibold">{selectedSize}</span>
       </div>
 
       <div className="flex flex-wrap gap-2">

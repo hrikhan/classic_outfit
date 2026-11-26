@@ -12,8 +12,10 @@ import { WhatsAppOrderButton } from "@/components/product/WhatsAppOrderButton";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { ArrowLeft, MessageCircle, HelpCircle } from "lucide-react";
 import { BRAND_WHATSAPP_URL } from "@/constants";
+import { useLanguage } from "@/context/LanguageContext";
 
 export const ProductDetailPage: React.FC = () => {
+  const { t } = useLanguage();
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -162,7 +164,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="bg-brand-surface rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-gray-100">
                 <div className="flex items-center gap-2 text-xs text-gray-700">
                   <HelpCircle className="w-4 h-4 text-brand-accent shrink-0" />
-                  <span>Have questions about size or fabric?</span>
+                  <span>{t("askOnWhatsApp")}</span>
                 </div>
                 <a
                   href={`${BRAND_WHATSAPP_URL}?text=${encodeURIComponent(
@@ -173,7 +175,7 @@ export const ProductDetailPage: React.FC = () => {
                   className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 shrink-0"
                 >
                   <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                  <span>Ask on WhatsApp</span>
+                  <span>{t("chatWhatsApp")}</span>
                 </a>
               </div>
             </div>
