@@ -5,7 +5,6 @@ import { productService } from "@/services/productService";
 import type { Product, Category } from "@/types";
 import { HeroSliderBanner } from "@/components/home/HeroSliderBanner";
 import { CategoryScroller } from "@/components/home/CategoryScroller";
-import { PromoBanner } from "@/components/home/PromoBanner";
 import { FeatureCard } from "@/components/home/FeatureCard";
 import { WhatsAppOrderSection } from "@/components/home/WhatsAppOrderSection";
 import { CustomerReviewsSection } from "@/components/home/CustomerReviewsSection";
@@ -160,9 +159,6 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       )}
-
-      {/* 5. Promotional Banner */}
-      <PromoBanner />
 
       {/* 6. One Piece & Kurti Collection */}
       {kurtiAndGowns.length > 0 && (

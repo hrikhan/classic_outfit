@@ -10,12 +10,12 @@ interface BannerManagerProps {
 }
 
 const EMPTY_BANNER: BannerInput = {
-  badge: "New Collection",
+  badge: "",
   title: "",
   subtitle: "",
   image: "",
   mediaType: "image",
-  ctaText: "Shop Now",
+  ctaText: "",
   ctaLink: "/products",
   sortOrder: 0,
   isActive: true,
@@ -109,7 +109,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
   };
 
   const handleDelete = async (banner: HeroBanner) => {
-    if (!window.confirm(`Delete banner "${banner.title}"?`)) return;
+    if (!window.confirm(`Delete "${banner.title || "this banner"}"?`)) return;
     setError(null);
     try {
       await adminService.deleteBanner(banner.id);
@@ -169,14 +169,13 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
-                Banner Title
+                Banner Title (Optional)
               </label>
               <input
                 type="text"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="e.g. Eid Three Piece Collection"
-                required
+                placeholder="Leave blank for clean photo/video only"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm min-h-[44px]"
               />
             </div>
@@ -196,28 +195,26 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
-                Button Text
+                Button Text (Optional)
               </label>
               <input
                 type="text"
                 value={form.ctaText}
                 onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
-                placeholder="Shop Now"
-                required
+                placeholder="e.g. Shop Now (optional)"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm min-h-[44px]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
-                Button Link
+                Link Destination (Optional)
               </label>
               <input
                 type="text"
                 value={form.ctaLink}
                 onChange={(e) => setForm({ ...form, ctaLink: e.target.value })}
                 placeholder="/products or /category/three-piece"
-                required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm min-h-[44px]"
               />
             </div>
@@ -374,7 +371,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
                 ) : (
                   <img
                     src={banner.image}
-                    alt={banner.title}
+                    alt={banner.title || "Hero banner"}
                     className="w-full h-full object-cover"
                   />
                 )}
@@ -397,7 +394,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
                   </span>
                 )}
                 <h3 className="font-semibold text-sm text-gray-900 truncate">
-                  {banner.title}
+                  {banner.title || "Clean Media Banner"}
                 </h3>
                 {banner.subtitle && (
                   <p className="text-xs text-brand-muted truncate">{banner.subtitle}</p>

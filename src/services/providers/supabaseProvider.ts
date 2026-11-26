@@ -932,7 +932,7 @@ export const supabaseProvider: BackendAdapter = {
         subtitle: input.subtitle?.trim() || null,
         image_url: input.image.trim(),
         media_type: input.mediaType,
-        cta_text: input.ctaText.trim() || "Shop Now",
+        cta_text: input.ctaText.trim(),
         cta_link: input.ctaLink.trim() || "/products",
         sort_order: input.sortOrder ?? 0,
         is_active: input.isActive,
