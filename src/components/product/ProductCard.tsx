@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, Heart } from "lucide-react";
+import { MessageCircle, Heart, ArrowUpRight } from "lucide-react";
 import type { Product } from "@/types";
 import { calculateDiscount } from "@/utils/currency";
 import { createWhatsAppOrderUrl } from "@/utils/whatsapp";
@@ -16,7 +16,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const [isSaved, setIsSaved] = useState(false);
   const discount = calculateDiscount(product.price, product.oldPrice);
 
-  const secondImage = product.images && product.images.length > 1 ? product.images[1] : null;
+  const secondImage =
+    product.images && product.images.length > 1 ? product.images[1] : null;
 
   const handleWhatsAppQuickOrder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -35,24 +36,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const handleToggleSave = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsSaved(!isSaved);
+    setIsSaved((prev) => !prev);
   };
 
   return (
-    <div
-      className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-gray-200 hover:shadow-md transition-all duration-300"
+    <article
+      className="group relative flex flex-col bg-white rounded-[20px] border border-gray-100 shadow-[0_2px_12px_-4px_rgba(17,17,17,0.06)] hover:shadow-[0_16px_32px_-12px_rgba(139,58,74,0.18)] hover:border-brand-accent/20 hover:-translate-y-0.5 transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      {/* Inset Fashion Photo Frame */}
       <Link
         to={`/product/${product.slug}`}
-        className="relative aspect-3/4 w-full bg-brand-surface overflow-hidden block"
+        className="relative m-1.5 sm:m-2 mb-0 aspect-3/4 rounded-2xl bg-brand-surface overflow-hidden block"
       >
         <img
           src={product.image}
           alt={product.name}
           loading="lazy"
-          className={`h-full w-full object-cover object-center transition-all duration-500 group-hover:scale-105 ${
+          className={`h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-[1.06] ${
             isHovered && secondImage ? "opacity-0" : "opacity-100"
           }`}
         />
@@ -60,93 +62,106 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {secondImage && (
           <img
             src={secondImage}
-            alt={`${product.name} view 2`}
+            alt={`${product.name} alternate view`}
             loading="lazy"
-            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
-              isHovered ? "opacity-100 scale-105" : "opacity-0"
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-out ${
+              isHovered ? "opacity-100 scale-[1.06]" : "opacity-0"
             }`}
           />
         )}
 
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+        {/* Single Clean Badge */}
         {(discount > 0 || product.isNewArrival) && (
           <div className="absolute top-2 left-2 z-10">
             {discount > 0 ? (
-              <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+              <span className="inline-block bg-brand-accent text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-wide shadow-xs">
                 -{discount}%
               </span>
             ) : (
-              <span className="bg-brand-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide">
+              <span className="inline-block bg-black/75 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                 {language === "bn" ? "নতুন" : "New"}
               </span>
             )}
           </div>
         )}
 
+        {/* Frosted Wishlist Button */}
         <button
           type="button"
           onClick={handleToggleSave}
           aria-label="Save to favorites"
-          className={`absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full backdrop-blur-xs transition-all z-10 ${
+          className={`absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full backdrop-blur-md shadow-xs transition-all duration-200 z-10 hover:scale-105 ${
             isSaved
-              ? "bg-red-50 text-red-500"
-              : "bg-white/85 hover:bg-white text-gray-500 hover:text-red-500"
+              ? "bg-white text-red-500"
+              : "bg-white/80 hover:bg-white text-gray-600 hover:text-red-500"
           }`}
         >
-          <Heart className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
+          <Heart className={`w-3.5 h-3.5 ${isSaved ? "fill-current" : ""}`} />
         </button>
+
+        {/* Subtle Size Count / Quick View Hint on Hover (Desktop) */}
+        {product.inStock && product.sizes && product.sizes.length > 0 && (
+          <div className="hidden sm:flex absolute inset-x-2.5 bottom-2.5 justify-center opacity-0 group-hover:opacity-100 translate-y-1.5 group-hover:translate-y-0 transition-all duration-200 z-10 pointer-events-none">
+            <span className="bg-white/90 backdrop-blur-md text-brand-primary text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm">
+              {t("viewDetails")}
+            </span>
+          </div>
+        )}
 
         {!product.inStock && (
           <div className="absolute inset-0 bg-white/80 backdrop-blur-xs flex items-center justify-center z-20">
-            <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full uppercase">
+            <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-full uppercase tracking-wide">
               {t("outOfStock")}
             </span>
           </div>
         )}
       </Link>
 
-      <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 gap-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-accent truncate">
-          {product.category}
-        </span>
+      {/* Minimal Boutique Card Body */}
+      <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 gap-2">
+        <div className="space-y-0.5">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-muted truncate">
+            {product.category}
+          </span>
 
-        <Link
-          to={`/product/${product.slug}`}
-          className="font-medium text-xs sm:text-sm text-gray-900 group-hover:text-brand-accent transition-colors line-clamp-2 leading-snug min-h-[34px] sm:min-h-[40px]"
-          title={product.name}
-        >
-          {product.name}
-        </Link>
+          <Link
+            to={`/product/${product.slug}`}
+            className="block font-semibold text-[13px] sm:text-sm text-brand-primary group-hover:text-brand-accent transition-colors line-clamp-1 leading-snug"
+            title={product.name}
+          >
+            {product.name}
+          </Link>
+        </div>
 
-        {/* Highlighted Price Block */}
-        <div className="flex items-center justify-between gap-2 bg-brand-surface/90 border border-brand-accent/15 px-2.5 py-1.5 rounded-xl">
-          <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-extrabold text-sm sm:text-base text-brand-accent">
-              {formatCurrency(product.price)}
-            </span>
-            {product.oldPrice && product.oldPrice > product.price && (
-              <span className="text-[11px] text-brand-muted line-through">
-                {formatCurrency(product.oldPrice)}
-              </span>
-            )}
-          </div>
-          {discount > 0 && (
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md shrink-0">
-              -{discount}%
+        {/* Highlighted Price Pill */}
+        <div className="inline-flex items-baseline gap-1.5 flex-wrap bg-brand-accent-soft/75 border border-brand-accent/15 px-2.5 py-1 rounded-xl w-fit max-w-full">
+          <span className="font-extrabold text-sm sm:text-base text-brand-accent tracking-tight">
+            {formatCurrency(product.price)}
+          </span>
+          {product.oldPrice && product.oldPrice > product.price && (
+            <span className="text-[11px] text-gray-400 line-through">
+              {formatCurrency(product.oldPrice)}
             </span>
           )}
         </div>
 
+        {/* Sleek WhatsApp Order CTA */}
         <button
           type="button"
           onClick={handleWhatsAppQuickOrder}
           disabled={!product.inStock}
           aria-label={`Order ${product.name} via WhatsApp`}
-          className="mt-auto w-full flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1EB856] disabled:bg-gray-200 disabled:text-gray-500 text-white py-2 px-2.5 rounded-xl text-xs font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all min-h-[40px]"
+          className="mt-auto w-full flex items-center justify-between gap-1.5 bg-[#25D366]/12 hover:bg-[#25D366] text-[#15803D] hover:text-white border border-[#25D366]/30 hover:border-[#25D366] disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 active:scale-[0.98] min-h-[38px]"
         >
-          <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-          <span className="truncate">{t("orderWhatsAppPrice")}</span>
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
+            <span className="truncate">{t("orderWhatsAppPrice")}</span>
+          </span>
+          <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-75" />
         </button>
       </div>
-    </div>
+    </article>
   );
 };
