@@ -44,6 +44,8 @@ export const TRANSLATIONS = {
     whatsappOrder: "Order",
     call: "Call",
     categories: "Categories",
+    login: "Login",
+    admin: "Admin",
 
     // Announcement bar
     announcements: [
@@ -178,6 +180,8 @@ export const TRANSLATIONS = {
     whatsappOrder: "অর্ডার",
     call: "কল",
     categories: "ক্যাটাগরি",
+    login: "লগইন",
+    admin: "অ্যাডমিন",
 
     // Announcement bar
     announcements: [

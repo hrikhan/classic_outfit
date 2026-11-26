@@ -8,11 +8,13 @@ import type {
   AdminProduct,
   AdminReview,
   AuthUser,
+  BannerInput,
   Category,
   CategoryInput,
   CustomerReview,
   FilterState,
   Gender,
+  HeroBanner,
   Product,
   ProductInput,
   ReviewInput,
@@ -70,6 +72,19 @@ type ReviewRow = Pick<
   | "is_published"
 >;
 
+type BannerRow = Pick<
+  Database["public"]["Tables"]["hero_banners"]["Row"],
+  | "id"
+  | "badge"
+  | "title"
+  | "subtitle"
+  | "image_url"
+  | "cta_text"
+  | "cta_link"
+  | "sort_order"
+  | "is_active"
+>;
+
 const CATEGORY_SELECT =
   "id, slug, name, gender, image_url, item_count, description, tagline, sort_order, is_active";
 
@@ -78,6 +93,9 @@ const PRODUCT_SELECT =
 
 const REVIEW_SELECT =
   "id, product_id, author, location, rating, comment, product_name, display_date, is_published";
+
+const BANNER_SELECT =
+  "id, badge, title, subtitle, image_url, cta_text, cta_link, sort_order, is_active";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -183,6 +201,20 @@ function mapReview(row: ReviewRow): AdminReview {
     productName: row.product_name,
     date: row.display_date,
     isPublished: row.is_published,
+  };
+}
+
+function mapBanner(row: BannerRow): HeroBanner {
+  return {
+    id: String(row.id),
+    badge: row.badge ?? undefined,
+    title: row.title,
+    subtitle: row.subtitle ?? undefined,
+    image: resolveImageUrl(row.image_url),
+    ctaText: row.cta_text,
+    ctaLink: row.cta_link,
+    sortOrder: row.sort_order,
+    isActive: row.is_active,
   };
 }
 
@@ -418,6 +450,21 @@ export const supabaseProvider: BackendAdapter = {
 
       if (error) throw error;
       return (data ?? []).map((row) => mapReview(row as ReviewRow));
+    },
+  },
+
+  banners: {
+    async getActiveBanners(): Promise<HeroBanner[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("hero_banners")
+        .select(BANNER_SELECT)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapBanner(row as BannerRow));
     },
   },
 
@@ -698,6 +745,63 @@ export const supabaseProvider: BackendAdapter = {
         .delete()
         .eq("id", Number(id));
       if (error) throw error;
+    },
+
+    async getAllBanners(): Promise<HeroBanner[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("hero_banners")
+        .select(BANNER_SELECT)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapBanner(row as BannerRow));
+    },
+
+    async saveBanner(input: BannerInput, id?: string): Promise<HeroBanner> {
+      const client = requireClient();
+      const payload = {
+        badge: input.badge?.trim() || null,
+        title: input.title.trim(),
+        subtitle: input.subtitle?.trim() || null,
+        image_url: input.image.trim(),
+        cta_text: input.ctaText.trim() || "Shop Now",
+        cta_link: input.ctaLink.trim() || "/products",
+        sort_order: input.sortOrder ?? 0,
+        is_active: input.isActive,
+      };
+
+      const query = id
+        ? client
+            .from("hero_banners")
+            .update(payload)
+            .eq("id", Number(id))
+            .select(BANNER_SELECT)
+            .single()
+        : client.from("hero_banners").insert(payload).select(BANNER_SELECT).single();
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return mapBanner(data as BannerRow);
+    },
+
+    async deleteBanner(id: string): Promise<void> {
+      const client = requireClient();
+      const { error } = await client.from("hero_banners").delete().eq("id", Number(id));
+      if (error) throw error;
+    },
+
+    async clearCatalogData(): Promise<void> {
+      const client = requireClient();
+      const revRes = await client.from("customer_reviews").delete().gt("id", 0);
+      if (revRes.error) throw revRes.error;
+      const prodRes = await client.from("products").delete().gt("id", 0);
+      if (prodRes.error) throw prodRes.error;
+      const catRes = await client.from("categories").delete().gt("id", 0);
+      if (catRes.error) throw catRes.error;
+      const banRes = await client.from("hero_banners").delete().gt("id", 0);
+      if (banRes.error) throw banRes.error;
     },
   },
 };

@@ -5,11 +5,13 @@ import type {
   AdminProduct,
   AdminReview,
   AuthUser,
+  BannerInput,
   Category,
   CategoryInput,
   CustomerReview,
   FilterState,
   Gender,
+  HeroBanner,
   Product,
   ProductInput,
   ReviewInput,
@@ -131,6 +133,12 @@ export const customApiProvider: BackendAdapter = {
   reviews: {
     async getReviews(): Promise<CustomerReview[]> {
       return apiRequest<CustomerReview[]>("/reviews");
+    },
+  },
+
+  banners: {
+    async getActiveBanners(): Promise<HeroBanner[]> {
+      return apiRequest<HeroBanner[]>("/banners");
     },
   },
 
@@ -260,6 +268,28 @@ export const customApiProvider: BackendAdapter = {
       await apiRequest<void>(`/admin/reviews/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
+    },
+
+    async getAllBanners(): Promise<HeroBanner[]> {
+      return apiRequest<HeroBanner[]>("/admin/banners");
+    },
+
+    async saveBanner(input: BannerInput, id?: string): Promise<HeroBanner> {
+      const path = id ? `/admin/banners/${encodeURIComponent(id)}` : "/admin/banners";
+      return apiRequest<HeroBanner>(path, {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(input),
+      });
+    },
+
+    async deleteBanner(id: string): Promise<void> {
+      await apiRequest<void>(`/admin/banners/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+    },
+
+    async clearCatalogData(): Promise<void> {
+      await apiRequest<void>("/admin/catalog/clear", { method: "DELETE" });
     },
   },
 };

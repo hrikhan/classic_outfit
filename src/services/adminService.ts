@@ -3,7 +3,9 @@ import type {
   AdminCategory,
   AdminProduct,
   AdminReview,
+  BannerInput,
   CategoryInput,
+  HeroBanner,
   ProductInput,
   ReviewInput,
 } from "@/types";
@@ -43,5 +45,21 @@ export const adminService = {
 
   deleteReview(id: string): Promise<void> {
     return getBackendAdapter().admin.deleteReview(id);
+  },
+
+  getAllBanners(): Promise<HeroBanner[]> {
+    return getBackendAdapter().admin.getAllBanners();
+  },
+
+  saveBanner(input: BannerInput, id?: string): Promise<HeroBanner> {
+    return getBackendAdapter().admin.saveBanner(input, id);
+  },
+
+  deleteBanner(id: string): Promise<void> {
+    return getBackendAdapter().admin.deleteBanner(id);
+  },
+
+  clearCatalogData(): Promise<void> {
+    return getBackendAdapter().admin.clearCatalogData();
   },
 };

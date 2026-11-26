@@ -105,19 +105,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               : "from-[#701E2E] via-[#94384B] to-[#B3723E]"
           } bg-clip-text text-transparent group-hover:opacity-90 transition-opacity ${
             size === "sm"
-              ? "text-sm sm:text-lg tracking-normal sm:tracking-wider"
+              ? "text-[13px] sm:text-lg tracking-normal sm:tracking-wider"
               : size === "lg"
               ? "text-2xl sm:text-3xl"
-              : "text-base sm:text-xl md:text-2xl"
+              : "text-base lg:text-lg xl:text-2xl"
           }`}
         >
           CLASSIC OUTFIT
         </span>
 
         <span
-          className={`font-sans font-bold uppercase tracking-[0.12em] sm:tracking-[0.25em] flex items-center gap-1 mt-0.5 sm:mt-1 ${
+          className={`font-sans font-bold uppercase tracking-[0.12em] sm:tracking-[0.2em] items-center gap-1 mt-0.5 sm:mt-1 ${
             inverted ? "text-neutral-400" : "text-amber-700"
-          } ${size === "sm" ? "text-[8px]" : "text-[8px] sm:text-[9.5px]"}`}
+          } ${size === "sm" ? "hidden sm:flex text-[8px]" : "flex text-[8px] sm:text-[9.5px]"}`}
         >
           <span className="w-1.5 h-px bg-amber-600 inline-block" />
           <span>Nagurpur • Tangail</span>

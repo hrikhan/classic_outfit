@@ -3,11 +3,13 @@ import type {
   AdminProduct,
   AdminReview,
   AuthUser,
+  BannerInput,
   Category,
   CategoryInput,
   CustomerReview,
   FilterState,
   Gender,
+  HeroBanner,
   Product,
   ProductInput,
   ReviewInput,
@@ -45,6 +47,10 @@ export interface ReviewRepository {
   getReviews(): Promise<CustomerReview[]>;
 }
 
+export interface BannerRepository {
+  getActiveBanners(): Promise<HeroBanner[]>;
+}
+
 export interface StorageRepository {
   getPublicImageUrl(pathOrUrl: string): string;
   uploadProductImage(file: File, folder?: string): Promise<UploadImageResult>;
@@ -70,12 +76,17 @@ export interface AdminRepository {
   getAllReviews(): Promise<AdminReview[]>;
   saveReview(input: ReviewInput, id?: string): Promise<AdminReview>;
   deleteReview(id: string): Promise<void>;
+  getAllBanners(): Promise<HeroBanner[]>;
+  saveBanner(input: BannerInput, id?: string): Promise<HeroBanner>;
+  deleteBanner(id: string): Promise<void>;
+  clearCatalogData(): Promise<void>;
 }
 
 export interface BackendAdapter {
   readonly name: "supabase" | "custom";
   readonly catalog: CatalogRepository;
   readonly reviews: ReviewRepository;
+  readonly banners: BannerRepository;
   readonly storage: StorageRepository;
   readonly auth: AuthRepository;
   readonly admin: AdminRepository;

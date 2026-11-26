@@ -104,6 +104,48 @@ export type Database = {
           },
         ];
       };
+      hero_banners: {
+        Row: {
+          badge: string | null;
+          created_at: string;
+          cta_link: string;
+          cta_text: string;
+          id: number;
+          image_url: string;
+          is_active: boolean;
+          sort_order: number;
+          subtitle: string | null;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          badge?: string | null;
+          created_at?: string;
+          cta_link?: string;
+          cta_text?: string;
+          id?: never;
+          image_url: string;
+          is_active?: boolean;
+          sort_order?: number;
+          subtitle?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          badge?: string | null;
+          created_at?: string;
+          cta_link?: string;
+          cta_text?: string;
+          id?: never;
+          image_url?: string;
+          is_active?: boolean;
+          sort_order?: number;
+          subtitle?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       products: {
         Row: {
           best_seller: boolean;

@@ -41,8 +41,9 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
         {product.name}
       </h1>
 
-      <div className="flex items-baseline gap-2.5 pt-0.5 flex-wrap">
-        <span className="text-2xl sm:text-3xl font-extrabold text-brand-primary">
+      {/* Highlighted Price Card */}
+      <div className="inline-flex items-center gap-3 flex-wrap bg-brand-accent-soft/60 border border-brand-accent/20 rounded-2xl px-4 py-2.5">
+        <span className="text-2xl sm:text-3xl font-extrabold text-brand-accent">
           {formatCurrency(product.price)}
         </span>
         {product.oldPrice && product.oldPrice > product.price && (
@@ -50,7 +51,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
             <span className="text-base text-brand-muted line-through">
               {formatCurrency(product.oldPrice)}
             </span>
-            <span className="text-xs font-bold text-brand-accent bg-brand-accent-soft px-2 py-0.5 rounded-md">
+            <span className="text-xs font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">
               -{discount}%
             </span>
           </>

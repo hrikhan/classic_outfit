@@ -3,50 +3,66 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MessageCircle, ArrowRight } from "lucide-react";
 import { BRAND_WHATSAPP_URL } from "@/constants";
 import { useLanguage } from "@/context/LanguageContext";
+import { bannerService } from "@/services/bannerService";
+import type { HeroBanner } from "@/types";
 
 export const HeroSliderBanner: React.FC = () => {
   const { t, language } = useLanguage();
+  const [cmsBanners, setCmsBanners] = useState<HeroBanner[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const slides = [
-    {
-      id: "slide-flash-sale",
-      badge: t("bannerFlashBadge"),
-      title: t("bannerFlashTitle"),
-      subtitle: t("bannerFlashSub"),
-      image: "/images/three_piece_detail.jpg",
-      link: "/category/three-piece",
-      linkText: t("bannerFlashCta"),
-    },
-    {
-      id: "slide-tangail-saree",
-      badge: t("bannerHeritageBadge"),
-      title: t("bannerHeritageTitle"),
-      subtitle: t("bannerHeritageSub"),
-      image: "/images/banner_tangail_saree_clean.jpg",
-      link: "/category/saree",
-      linkText: t("bannerHeritageCta"),
-    },
-    {
-      id: "slide-three-piece-drop",
-      badge: t("bannerNewBadge"),
-      title: t("bannerNewTitle"),
-      subtitle: t("bannerNewSub"),
-      image: "/images/three_piece_beige.jpg",
-      link: "/category/three-piece",
-      linkText: t("bannerNewCta"),
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+    bannerService
+      .getActiveBanners()
+      .then((items) => {
+        if (active) {
+          setCmsBanners(items);
+          setCurrentSlide(0);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load hero banners:", err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const slides =
+    cmsBanners.length > 0
+      ? cmsBanners.map((b) => ({
+          id: b.id,
+          badge: b.badge,
+          title: b.title,
+          subtitle: b.subtitle,
+          image: b.image,
+          link: b.ctaLink || "/products",
+          linkText: b.ctaText || t("bannerNewCta"),
+        }))
+      : [
+          {
+            id: "default-brand-hero",
+            badge: t("bannerNewBadge"),
+            title: t("bannerNewTitle"),
+            subtitle: t("bannerNewSub"),
+            image: "/images/three_piece_detail.jpg",
+            link: "/products",
+            linkText: t("bannerNewCta"),
+          },
+        ];
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || slides.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5500);
     return () => clearInterval(interval);
   }, [isPaused, slides.length]);
+
+  const safeIndex = currentSlide % slides.length;
 
   const handlePrev = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
@@ -61,7 +77,7 @@ export const HeroSliderBanner: React.FC = () => {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || slides.length <= 1) return;
     const diff = touchStartX.current - e.changedTouches[0].clientX;
     if (diff > 45) handleNext();
     else if (diff < -45) handlePrev();
@@ -78,12 +94,12 @@ export const HeroSliderBanner: React.FC = () => {
     >
       <div
         className="flex transition-transform duration-500 ease-out"
-        style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
       >
         {slides.map((slide) => (
           <div
             key={slide.id}
-            className="w-full shrink-0 relative aspect-4/3 sm:aspect-21/9 min-h-[270px] sm:min-h-[380px] max-h-[480px]"
+            className="w-full shrink-0 relative aspect-4/3 sm:aspect-21/9 min-h-[260px] sm:min-h-[380px] max-h-[480px]"
           >
             <img
               src={slide.image}
@@ -96,17 +112,21 @@ export const HeroSliderBanner: React.FC = () => {
             <div className="absolute inset-0 flex items-center">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div className="max-w-lg text-white space-y-2.5 sm:space-y-3.5">
-                  <span className="inline-block bg-amber-400 text-black text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    {slide.badge}
-                  </span>
+                  {slide.badge && (
+                    <span className="inline-block bg-amber-400 text-black text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                      {slide.badge}
+                    </span>
+                  )}
 
                   <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
                     {slide.title}
                   </h2>
 
-                  <p className="text-xs sm:text-base text-neutral-200 line-clamp-1 sm:line-clamp-2">
-                    {slide.subtitle}
-                  </p>
+                  {slide.subtitle && (
+                    <p className="text-xs sm:text-base text-neutral-200 line-clamp-1 sm:line-clamp-2">
+                      {slide.subtitle}
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <Link
@@ -134,36 +154,40 @@ export const HeroSliderBanner: React.FC = () => {
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={handlePrev}
-        aria-label="Previous banner"
-        className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition-all z-20"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handleNext}
-        aria-label="Next banner"
-        className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition-all z-20"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
-
-      <div className="absolute bottom-3 inset-x-0 flex justify-center items-center gap-1.5 z-20">
-        {slides.map((_, index) => (
+      {slides.length > 1 && (
+        <>
           <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              currentSlide === index ? "w-6 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70"
-            }`}
-          />
-        ))}
-      </div>
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous banner"
+            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition-all z-20"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next banner"
+            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition-all z-20"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          <div className="absolute bottom-3 inset-x-0 flex justify-center items-center gap-1.5 z-20">
+            {slides.map((s, index) => (
+              <button
+                key={s.id}
+                onClick={() => setCurrentSlide(index)}
+                aria-label={`Go to slide ${index + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  safeIndex === index ? "w-6 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 };

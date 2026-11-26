@@ -17,10 +17,10 @@ export const DesktopNavigation: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
       <Link
         to="/"
-        className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
+        className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
           isActive("/") ? "text-brand-accent font-semibold" : "text-gray-700 hover:text-brand-accent"
         }`}
       >
@@ -34,7 +34,7 @@ export const DesktopNavigation: React.FC = () => {
       >
         <Link
           to="/products?gender=women"
-          className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
+          className={`flex items-center gap-1 px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
             isActive("/products") && location.search.includes("women")
               ? "text-brand-accent font-semibold"
               : "text-gray-700 hover:text-brand-accent"
@@ -49,7 +49,7 @@ export const DesktopNavigation: React.FC = () => {
         </Link>
 
         {ladiesOpen && ladiesCategories.length > 0 && (
-          <div className="absolute top-full left-0 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+          <div className="absolute top-full left-0 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
             <div className="space-y-0.5 px-2">
               {ladiesCategories.map((cat) => (
                 <Link
@@ -73,28 +73,6 @@ export const DesktopNavigation: React.FC = () => {
         )}
       </div>
 
-      <Link
-        to="/category/three-piece"
-        className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
-          location.pathname === "/category/three-piece"
-            ? "text-brand-accent font-semibold"
-            : "text-gray-700 hover:text-brand-accent"
-        }`}
-      >
-        {t("threePiece")}
-      </Link>
-
-      <Link
-        to="/category/saree"
-        className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
-          location.pathname === "/category/saree"
-            ? "text-brand-accent font-semibold"
-            : "text-gray-700 hover:text-brand-accent"
-        }`}
-      >
-        {t("saree")}
-      </Link>
-
       <div
         className="relative"
         onMouseEnter={() => setMensOpen(true)}
@@ -102,7 +80,7 @@ export const DesktopNavigation: React.FC = () => {
       >
         <Link
           to="/products?gender=men"
-          className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
+          className={`flex items-center gap-1 px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
             isActive("/products") && location.search.includes("men")
               ? "text-brand-accent font-semibold"
               : "text-gray-700 hover:text-brand-accent"
@@ -117,7 +95,7 @@ export const DesktopNavigation: React.FC = () => {
         </Link>
 
         {mensOpen && mensCategories.length > 0 && (
-          <div className="absolute top-full left-0 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+          <div className="absolute top-full left-0 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
             <div className="space-y-0.5 px-2">
               {mensCategories.map((cat) => (
                 <Link
@@ -134,8 +112,19 @@ export const DesktopNavigation: React.FC = () => {
       </div>
 
       <Link
+        to="/products"
+        className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
+          isActive("/products") && !location.search
+            ? "text-brand-accent font-semibold"
+            : "text-gray-700 hover:text-brand-accent"
+        }`}
+      >
+        {t("allCollections")}
+      </Link>
+
+      <Link
         to="/about"
-        className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
+        className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
           isActive("/about") ? "text-brand-accent font-semibold" : "text-gray-700 hover:text-brand-accent"
         }`}
       >
@@ -144,7 +133,7 @@ export const DesktopNavigation: React.FC = () => {
 
       <Link
         to="/contact"
-        className={`px-3 py-2 text-sm font-medium transition-colors rounded-lg ${
+        className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
           isActive("/contact") ? "text-brand-accent font-semibold" : "text-gray-700 hover:text-brand-accent"
         }`}
       >

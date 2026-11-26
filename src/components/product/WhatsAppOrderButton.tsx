@@ -36,19 +36,27 @@ export const WhatsAppOrderButton: React.FC<WhatsAppOrderButtonProps> = ({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+      <div className="flex items-center justify-between text-xs text-emerald-900">
+        <span className="font-medium truncate pr-2">
+          {[size, color].filter(Boolean).join(" • ") || productName}
+        </span>
+        <span className="font-extrabold text-sm shrink-0">{formatCurrency(totalPrice)}</span>
+      </div>
+
       <button
         type="button"
         onClick={handleOrder}
         disabled={!inStock}
-        className="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#20BA5A] text-white py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.99] disabled:bg-gray-300 disabled:cursor-not-allowed min-h-[48px]"
+        className="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#1EB856] text-white py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base shadow-sm hover:shadow-md transition-all active:scale-[0.99] disabled:bg-gray-300 disabled:cursor-not-allowed min-h-[48px]"
       >
         <MessageCircle className="w-5 h-5 fill-current shrink-0" />
-        <span>
-          {t("orderWhatsAppPrice")} • {formatCurrency(totalPrice)}
-        </span>
+        <span>{t("orderWhatsAppPrice")}</span>
       </button>
-      <p className="text-center text-xs text-brand-muted">{t("cashOnDelivery")}</p>
+
+      <p className="text-center text-[11px] text-emerald-800 font-medium">
+        {t("cashOnDelivery")}
+      </p>
     </div>
   );
 };

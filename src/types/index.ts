@@ -110,6 +110,29 @@ export interface ReviewInput {
   isPublished: boolean;
 }
 
+export interface HeroBanner {
+  id: string;
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  image: string;
+  ctaText: string;
+  ctaLink: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface BannerInput {
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  image: string;
+  ctaText: string;
+  ctaLink: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
 export interface FilterState {
   category?: string;
   gender?: Gender | "all";
