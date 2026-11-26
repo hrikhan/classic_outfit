@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 
 interface BrandLogoProps {
@@ -12,94 +12,27 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = "md",
   inverted = false,
 }) => {
-  const uid = useId();
-  const wineGradId = `${uid}-brandGoldWine`;
-  const goldGradId = `${uid}-goldShine`;
-  const glowGradId = `${uid}-innerGlow`;
-
   return (
     <Link
       to="/"
       className={`inline-flex items-center gap-1.5 sm:gap-2.5 group select-none shrink-0 ${className}`}
     >
-      <div className="relative shrink-0 flex items-center justify-center">
-        <svg
-          className={
-            size === "sm"
-              ? "w-7 h-7 sm:w-8 sm:h-8"
-              : size === "lg"
-                ? "w-10 h-10 sm:w-12 sm:h-12"
-                : "w-8 h-8 sm:w-9 sm:h-9"
-          }
-          viewBox="0 0 100 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={wineGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8B3A4A" />
-              <stop offset="50%" stopColor="#A84357" />
-              <stop offset="100%" stopColor="#D4AF37" />
-            </linearGradient>
-            <linearGradient id={goldGradId} x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#C59B27" />
-              <stop offset="50%" stopColor="#F3E5AB" />
-              <stop offset="100%" stopColor="#B37D14" />
-            </linearGradient>
-            <linearGradient id={glowGradId} x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="#8B3A4A" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.05" />
-            </linearGradient>
-          </defs>
-
-          <rect
-            x="50"
-            y="5"
-            width="63.64"
-            height="63.64"
-            rx="12"
-            transform="rotate(45 50 5)"
-            stroke={`url(#${wineGradId})`}
-            strokeWidth="3.5"
-            fill={`url(#${glowGradId})`}
-          />
-
-          <rect
-            x="50"
-            y="14"
-            width="50.91"
-            height="50.91"
-            rx="6"
-            transform="rotate(45 50 14)"
-            stroke={`url(#${goldGradId})`}
-            strokeWidth="1.5"
-            strokeDasharray="4 2"
-          />
-
-          <path
-            d="M 46 36 C 36 36 30 42 30 50 C 30 58 36 64 46 64 C 50 64 53 62 55 60"
-            stroke={`url(#${wineGradId})`}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-
-          <circle
-            cx="58"
-            cy="50"
-            r="12"
-            stroke={`url(#${goldGradId})`}
-            strokeWidth="4"
-          />
-
-          <circle cx="58" cy="50" r="2.5" fill="#D4AF37" />
-          <path
-            d="M 50 20 L 50 25 M 50 75 L 50 80 M 20 50 L 25 50 M 75 50 L 80 50"
-            stroke="#D4AF37"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
+      <div
+        className={`relative shrink-0 rounded-full overflow-hidden border shadow-2xs ${
+          inverted ? "border-amber-300/40" : "border-[#D9C7B8]"
+        } ${
+          size === "sm"
+            ? "w-8 h-8 sm:w-9 sm:h-9"
+            : size === "lg"
+              ? "w-11 h-11 sm:w-12 sm:h-12"
+              : "w-9 h-9 sm:w-10 sm:h-10"
+        }`}
+      >
+        <img
+          src="/images/brand-logo.jpg"
+          alt="CLASSIC OUTFIT"
+          className="w-full h-full object-cover"
+        />
       </div>
 
       <div className="flex flex-col min-w-0">

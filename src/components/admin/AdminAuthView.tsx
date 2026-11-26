@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Lock, LogOut, RefreshCw, ShieldAlert, ShieldCheck, ArrowLeft } from "lucide-react";
+import { LogOut, RefreshCw, ShieldAlert, ShieldCheck, ArrowLeft } from "lucide-react";
 import { authService } from "@/services/authService";
 import type { AuthUser } from "@/types";
 
@@ -154,9 +154,11 @@ export const AdminAuthView: React.FC<AdminAuthViewProps> = ({
       <div className="w-full max-w-md bg-white rounded-3xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
-              <Lock className="w-5 h-5" />
-            </div>
+            <img
+              src="/images/brand-logo.jpg"
+              alt="CLASSIC OUTFIT"
+              className="w-11 h-11 rounded-full object-cover border border-[#D9C7B8] shrink-0"
+            />
             <div>
               <h1 className="font-serif text-xl sm:text-2xl font-bold text-brand-primary">
                 CLASSIC OUTFIT Admin

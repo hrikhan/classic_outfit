@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogIn, ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { authService } from "@/services/authService";
 import type { AuthUser } from "@/types";
 
@@ -64,9 +64,11 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-[75vh] bg-brand-surface/50 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 space-y-5 shadow-2xs">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-brand-accent-soft text-brand-accent flex items-center justify-center shrink-0">
-            <LogIn className="w-5 h-5" />
-          </div>
+          <img
+            src="/images/brand-logo.jpg"
+            alt="CLASSIC OUTFIT"
+            className="w-11 h-11 rounded-full object-cover border border-[#D9C7B8] shrink-0"
+          />
           <div>
             <h1 className="font-serif text-xl sm:text-2xl font-bold text-brand-primary">
               {mode === "signin" ? "Welcome Back" : "Create Account"}
