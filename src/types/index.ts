@@ -1,4 +1,12 @@
 export type Gender = "women" | "men";
+export type UserRole = "admin" | "customer";
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  fullName?: string;
+  role: UserRole;
+}
 
 export interface Product {
   id: string;
@@ -22,6 +30,32 @@ export interface Product {
   inStock: boolean;
 }
 
+export interface AdminProduct extends Product {
+  categoryId: string;
+  isActive: boolean;
+}
+
+export interface ProductInput {
+  name: string;
+  slug: string;
+  categoryId: string;
+  gender: Gender;
+  price: number;
+  oldPrice?: number;
+  image: string;
+  images: string[];
+  description: string;
+  fabric?: string;
+  work?: string;
+  sizes: string[];
+  colors: string[];
+  featured: boolean;
+  bestSeller: boolean;
+  isNewArrival: boolean;
+  inStock: boolean;
+  isActive: boolean;
+}
+
 export interface Category {
   id: string;
   name: string;
@@ -33,6 +67,23 @@ export interface Category {
   tagline?: string;
 }
 
+export interface AdminCategory extends Category {
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface CategoryInput {
+  name: string;
+  slug: string;
+  gender: Gender;
+  image: string;
+  itemCount?: number;
+  description?: string;
+  tagline?: string;
+  sortOrder?: number;
+  isActive: boolean;
+}
+
 export interface CustomerReview {
   id: string;
   author: string;
@@ -41,6 +92,22 @@ export interface CustomerReview {
   comment: string;
   productName: string;
   date: string;
+}
+
+export interface AdminReview extends CustomerReview {
+  productId?: string;
+  isPublished: boolean;
+}
+
+export interface ReviewInput {
+  author: string;
+  location: string;
+  rating: number;
+  comment: string;
+  productName: string;
+  date: string;
+  productId?: string;
+  isPublished: boolean;
 }
 
 export interface FilterState {

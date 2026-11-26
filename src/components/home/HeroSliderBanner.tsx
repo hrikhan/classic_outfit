@@ -93,7 +93,7 @@ export const HeroSliderBanner: React.FC = () => {
         {slides.map((slide) => (
           <div
             key={slide.id}
-            className="w-full shrink-0 relative aspect-16/9 sm:aspect-21/9 min-h-[260px] sm:min-h-[380px] max-h-[500px]"
+            className="w-full shrink-0 relative aspect-4/3 sm:aspect-21/9 min-h-[300px] sm:min-h-[380px] max-h-[500px]"
           >
             {/* Banner Garment Photograph (Pure dress, zero printed text) */}
             <img
@@ -134,7 +134,7 @@ export const HeroSliderBanner: React.FC = () => {
                   </p>
 
                   {/* Call to action buttons */}
-                  <div className="flex items-center gap-2 pt-1 sm:pt-2">
+                  <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-2">
                     <Link
                       to={slide.link}
                       className="inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-black font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 min-h-[38px] sm:min-h-[42px]"

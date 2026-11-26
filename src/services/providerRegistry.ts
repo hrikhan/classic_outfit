@@ -1,13 +1,11 @@
 import { backendConfig } from "@/services/config";
 import type { BackendAdapter } from "@/services/contracts";
 import { customApiProvider } from "@/services/providers/customApiProvider";
-import { mockProvider } from "@/services/providers/mockProvider";
 import { supabaseProvider } from "@/services/providers/supabaseProvider";
 
 const providers: Record<BackendAdapter["name"], BackendAdapter> = {
   supabase: supabaseProvider,
   custom: customApiProvider,
-  mock: mockProvider,
 };
 
 /**

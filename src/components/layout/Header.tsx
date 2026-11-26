@@ -84,8 +84,8 @@ export const Header: React.FC = () => {
                 </kbd>
               </button>
 
-              {/* Language Switcher at Header Top Right */}
-              <LanguageSwitcher />
+              {/* Language Switcher at Header Top Right (sm+ only; mobile uses AnnouncementBar switcher) */}
+              <LanguageSwitcher className="hidden sm:inline-flex" />
 
               {/* Responsive WhatsApp Button */}
               <a
@@ -93,17 +93,16 @@ export const Header: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Order on WhatsApp"
-                className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20BA5A] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full font-bold transition-all shadow-2xs hover:shadow-xs active:scale-95 min-h-[38px] shrink-0"
+                className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20BA5A] text-white px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full font-bold transition-all shadow-2xs hover:shadow-xs active:scale-95 min-h-[40px] shrink-0"
               >
                 <MessageCircle className="w-4 h-4 fill-current shrink-0" />
-                {/* Text scales smoothly by breakpoint */}
                 <span className="hidden md:inline text-xs">
                   WhatsApp: {BRAND_PHONE_DISPLAY}
                 </span>
-                <span className="hidden xs:inline md:hidden text-xs">
+                <span className="hidden sm:inline md:hidden text-xs">
                   WhatsApp
                 </span>
-                <span className="xs:hidden text-[10px]">
+                <span className="sm:hidden text-[11px]">
                   Order
                 </span>
               </a>

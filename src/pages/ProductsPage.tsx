@@ -178,25 +178,25 @@ export const ProductsPage: React.FC = () => {
             </div>
 
             {/* Filter Toggle on Mobile & Sort Selector */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
               {/* Mobile Filter Button */}
               <button
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden flex items-center gap-2 bg-brand-surface border border-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-800 min-h-[44px]"
+                className="lg:hidden flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-brand-surface border border-gray-200 px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-800 min-h-[44px]"
               >
                 <SlidersHorizontal className="w-4 h-4 text-brand-accent" />
                 <span>Filters</span>
               </button>
 
               {/* Sort Dropdown */}
-              <div className="flex items-center gap-2 bg-brand-surface border border-gray-200 px-3 py-2 rounded-xl">
-                <ArrowUpDown className="w-3.5 h-3.5 text-gray-500" />
+              <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-brand-surface border border-gray-200 px-3 py-2 rounded-xl min-h-[44px]">
+                <ArrowUpDown className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                 <label htmlFor="sort-select" className="sr-only">Sort by</label>
                 <select
                   id="sort-select"
                   value={selectedSort}
                   onChange={(e) => handleSortChange(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-gray-800 focus:outline-none cursor-pointer"
+                  className="w-full bg-transparent text-xs font-semibold text-gray-800 focus:outline-none cursor-pointer"
                 >
                   <option value="featured">Sort: Featured</option>
                   <option value="newest">Sort: New Arrivals</option>
@@ -383,7 +383,7 @@ export const ProductsPage: React.FC = () => {
                   <Link
                     to="/products"
                     onClick={() => setMobileFilterOpen(false)}
-                    className={`block px-3 py-2.5 rounded-xl text-xs font-medium min-h-[44px] flex items-center ${
+                    className={`px-3 py-2.5 rounded-xl text-xs font-medium min-h-[44px] flex items-center ${
                       !slug ? "bg-brand-accent-soft text-brand-accent font-bold" : "text-gray-700"
                     }`}
                   >

@@ -1,6 +1,19 @@
 import { backendConfig } from "@/services/config";
-import type { BackendAdapter, UploadImageResult } from "@/services/contracts";
-import type { Category, CustomerReview, FilterState, Gender, Product } from "@/types";
+import type { BackendAdapter, SignUpResult, UploadImageResult } from "@/services/contracts";
+import type {
+  AdminCategory,
+  AdminProduct,
+  AdminReview,
+  AuthUser,
+  Category,
+  CategoryInput,
+  CustomerReview,
+  FilterState,
+  Gender,
+  Product,
+  ProductInput,
+  ReviewInput,
+} from "@/types";
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const baseUrl = backendConfig.customApiBaseUrl;
@@ -9,6 +22,7 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   const response = await fetch(`${baseUrl}${path}`, {
+    credentials: "include",
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
@@ -18,6 +32,10 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     throw new Error(`Custom API request failed (${response.status} ${response.statusText})`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
   }
 
   return (await response.json()) as T;
@@ -41,7 +59,7 @@ function buildProductQuery(filter?: FilterState): string {
 
 /**
  * Custom REST API adapter for future Node/Python/Laravel/Go backend.
- * Activate by setting VITE_BACKEND_PROVIDER=custom and VITE_API_BASE_URL in .env.local.
+ * Activate by setting VITE_BACKEND_PROVIDER=custom and VITE_API_BASE_URL.
  */
 export const customApiProvider: BackendAdapter = {
   name: "custom",
@@ -142,8 +160,104 @@ export const customApiProvider: BackendAdapter = {
       });
     },
 
-    async deleteProductImage(path: string): Promise<void> {
-      await apiRequest<void>(`/storage/${encodeURIComponent(path)}`, {
+    async deleteProductImage(pathOrUrl: string): Promise<void> {
+      await apiRequest<void>(`/storage/${encodeURIComponent(pathOrUrl)}`, {
+        method: "DELETE",
+      });
+    },
+  },
+
+  auth: {
+    async getSessionUser(): Promise<AuthUser | null> {
+      try {
+        return await apiRequest<AuthUser>("/auth/me");
+      } catch {
+        return null;
+      }
+    },
+
+    async refreshSessionUser(): Promise<AuthUser | null> {
+      return this.getSessionUser();
+    },
+
+    onAuthStateChange(): () => void {
+      return () => {};
+    },
+
+    async signInWithPassword(email: string, password: string): Promise<AuthUser> {
+      return apiRequest<AuthUser>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+    },
+
+    async signUp(
+      email: string,
+      password: string,
+      fullName?: string
+    ): Promise<SignUpResult> {
+      return apiRequest<SignUpResult>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ email, password, fullName }),
+      });
+    },
+
+    async signOut(): Promise<void> {
+      await apiRequest<void>("/auth/logout", { method: "POST" });
+    },
+  },
+
+  admin: {
+    async getAllCategories(): Promise<AdminCategory[]> {
+      return apiRequest<AdminCategory[]>("/admin/categories");
+    },
+
+    async saveCategory(input: CategoryInput, id?: string): Promise<AdminCategory> {
+      const path = id ? `/admin/categories/${encodeURIComponent(id)}` : "/admin/categories";
+      return apiRequest<AdminCategory>(path, {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(input),
+      });
+    },
+
+    async deleteCategory(id: string): Promise<void> {
+      await apiRequest<void>(`/admin/categories/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+    },
+
+    async getAllProducts(): Promise<AdminProduct[]> {
+      return apiRequest<AdminProduct[]>("/admin/products");
+    },
+
+    async saveProduct(input: ProductInput, id?: string): Promise<AdminProduct> {
+      const path = id ? `/admin/products/${encodeURIComponent(id)}` : "/admin/products";
+      return apiRequest<AdminProduct>(path, {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(input),
+      });
+    },
+
+    async deleteProduct(id: string): Promise<void> {
+      await apiRequest<void>(`/admin/products/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+    },
+
+    async getAllReviews(): Promise<AdminReview[]> {
+      return apiRequest<AdminReview[]>("/admin/reviews");
+    },
+
+    async saveReview(input: ReviewInput, id?: string): Promise<AdminReview> {
+      const path = id ? `/admin/reviews/${encodeURIComponent(id)}` : "/admin/reviews";
+      return apiRequest<AdminReview>(path, {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(input),
+      });
+    },
+
+    async deleteReview(id: string): Promise<void> {
+      await apiRequest<void>(`/admin/reviews/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
     },

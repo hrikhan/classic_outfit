@@ -14,7 +14,7 @@ import {
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#111111] text-white pt-12 sm:pt-16 pb-8 border-t border-neutral-800">
+    <footer className="bg-[#111111] text-white pt-12 sm:pt-16 pb-24 lg:pb-8 border-t border-neutral-800">
       {/* Trust Badges Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 mb-12 border-b border-neutral-800">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -183,6 +183,11 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/contact" className="hover:text-white transition-colors">
                   Store Contact & Map
+                </Link>
+              </li>
+              <li>
+                <Link to="/admin" className="hover:text-white transition-colors">
+                  Admin Panel
                 </Link>
               </li>
             </ul>

@@ -49,7 +49,7 @@ export const AboutPage: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="relative aspect-4/3 rounded-3xl overflow-hidden shadow-xl border-4 border-white">
               <img
-                src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=80"
+                src="/images/banner_tangail_saree_clean.jpg"
                 alt="Tangail handloom weaving and ladies three piece collection"
                 className="w-full h-full object-cover"
               />
@@ -116,7 +116,7 @@ export const AboutPage: React.FC = () => {
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accent-hover text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors min-h-[44px]"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accent-hover text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors min-h-[44px]"
             >
               <span>Explore The Catalog</span>
               <ArrowRight className="w-4 h-4" />
@@ -125,7 +125,7 @@ export const AboutPage: React.FC = () => {
               href={BRAND_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20BA5A] text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors min-h-[44px]"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20BA5A] text-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors min-h-[44px]"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
               <span>WhatsApp Us: {BRAND_PHONE_DISPLAY}</span>

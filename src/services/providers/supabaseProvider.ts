@@ -1,12 +1,35 @@
+import type { User } from "@supabase/supabase-js";
 import { backendConfig } from "@/services/config";
-import type { BackendAdapter, UploadImageResult } from "@/services/contracts";
-import { supabase } from "@/services/supabaseClient";
+import type { BackendAdapter, SignUpResult, UploadImageResult } from "@/services/contracts";
 import type { Database } from "@/services/providers/supabaseTypes";
-import type { Category, CustomerReview, FilterState, Gender, Product } from "@/types";
+import { supabase } from "@/services/supabaseClient";
+import type {
+  AdminCategory,
+  AdminProduct,
+  AdminReview,
+  AuthUser,
+  Category,
+  CategoryInput,
+  CustomerReview,
+  FilterState,
+  Gender,
+  Product,
+  ProductInput,
+  ReviewInput,
+} from "@/types";
 
 type CategoryRow = Pick<
   Database["public"]["Tables"]["categories"]["Row"],
-  "id" | "slug" | "name" | "gender" | "image_url" | "item_count" | "description" | "tagline"
+  | "id"
+  | "slug"
+  | "name"
+  | "gender"
+  | "image_url"
+  | "item_count"
+  | "description"
+  | "tagline"
+  | "sort_order"
+  | "is_active"
 >;
 
 type ProductRow = Pick<
@@ -14,6 +37,7 @@ type ProductRow = Pick<
   | "id"
   | "slug"
   | "name"
+  | "category_id"
   | "gender"
   | "price"
   | "old_price"
@@ -28,17 +52,32 @@ type ProductRow = Pick<
   | "best_seller"
   | "is_new_arrival"
   | "in_stock"
+  | "is_active"
 > & {
   category: { name: string; slug: string } | { name: string; slug: string }[] | null;
 };
 
 type ReviewRow = Pick<
   Database["public"]["Tables"]["customer_reviews"]["Row"],
-  "id" | "author" | "location" | "rating" | "comment" | "product_name" | "display_date"
+  | "id"
+  | "product_id"
+  | "author"
+  | "location"
+  | "rating"
+  | "comment"
+  | "product_name"
+  | "display_date"
+  | "is_published"
 >;
 
+const CATEGORY_SELECT =
+  "id, slug, name, gender, image_url, item_count, description, tagline, sort_order, is_active";
+
 const PRODUCT_SELECT =
-  "id, slug, name, gender, price, old_price, image_url, images, description, fabric, work, sizes, colors, featured, best_seller, is_new_arrival, in_stock, category:categories!inner(name, slug)";
+  "id, slug, name, category_id, gender, price, old_price, image_url, images, description, fabric, work, sizes, colors, featured, best_seller, is_new_arrival, in_stock, is_active, category:categories!inner(name, slug)";
+
+const REVIEW_SELECT =
+  "id, product_id, author, location, rating, comment, product_name, display_date, is_published";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -51,7 +90,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 function requireClient() {
   if (!supabase) {
     throw new Error(
-      "Supabase is selected as the backend provider, but VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY is missing."
+      "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to your environment."
     );
   }
   return supabase;
@@ -77,7 +116,20 @@ function resolveImageUrl(pathOrUrl: string): string {
   return data.publicUrl;
 }
 
-function mapCategory(row: CategoryRow): Category {
+function extractStoragePath(pathOrUrl: string): string | null {
+  if (!pathOrUrl || pathOrUrl.startsWith("/") || pathOrUrl.startsWith("data:")) {
+    return null;
+  }
+  if (!pathOrUrl.startsWith("http://") && !pathOrUrl.startsWith("https://")) {
+    return pathOrUrl.replace(/^\/+/, "");
+  }
+  const marker = `/storage/v1/object/public/${backendConfig.supabaseStorageBucket}/`;
+  const idx = pathOrUrl.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(pathOrUrl.slice(idx + marker.length));
+}
+
+function mapCategory(row: CategoryRow): AdminCategory {
   return {
     id: String(row.id),
     name: row.name,
@@ -87,14 +139,17 @@ function mapCategory(row: CategoryRow): Category {
     itemCount: row.item_count,
     description: row.description ?? undefined,
     tagline: row.tagline ?? undefined,
+    sortOrder: row.sort_order,
+    isActive: row.is_active,
   };
 }
 
-function mapProduct(row: ProductRow): Product {
+function mapProduct(row: ProductRow): AdminProduct {
   const categoryInfo = Array.isArray(row.category) ? row.category[0] : row.category;
 
   return {
     id: String(row.id),
+    categoryId: String(row.category_id),
     name: row.name,
     slug: row.slug,
     category: categoryInfo?.name ?? "",
@@ -113,19 +168,57 @@ function mapProduct(row: ProductRow): Product {
     bestSeller: row.best_seller,
     isNewArrival: row.is_new_arrival,
     inStock: row.in_stock,
+    isActive: row.is_active,
   };
 }
 
-function mapReview(row: ReviewRow): CustomerReview {
+function mapReview(row: ReviewRow): AdminReview {
   return {
     id: String(row.id),
+    productId: row.product_id !== null ? String(row.product_id) : undefined,
     author: row.author,
     location: row.location,
     rating: row.rating,
     comment: row.comment,
     productName: row.product_name,
     date: row.display_date,
+    isPublished: row.is_published,
   };
+}
+
+function mapAuthUser(user: User, fullNameOverride?: string | null): AuthUser {
+  const appRole = user.app_metadata?.role === "admin" ? "admin" : "customer";
+  const metaName =
+    typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name
+      : undefined;
+
+  return {
+    id: user.id,
+    email: user.email ?? "",
+    fullName: fullNameOverride || metaName,
+    role: appRole,
+  };
+}
+
+async function resolveSessionUserWithRole(user: User | null): Promise<AuthUser | null> {
+  if (!user) return null;
+  const client = requireClient();
+
+  const { data: profile } = await client
+    .from("profiles")
+    .select("role, full_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profile?.role === "admin" && user.app_metadata?.role !== "admin") {
+    const { data: refreshed } = await client.auth.refreshSession();
+    if (refreshed.user) {
+      return mapAuthUser(refreshed.user, profile.full_name);
+    }
+  }
+
+  return mapAuthUser(user, profile?.full_name);
 }
 
 export const supabaseProvider: BackendAdapter = {
@@ -269,7 +362,7 @@ export const supabaseProvider: BackendAdapter = {
       const client = requireClient();
       let query = client
         .from("categories")
-        .select("id, slug, name, gender, image_url, item_count, description, tagline")
+        .select(CATEGORY_SELECT)
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
         .order("id", { ascending: true });
@@ -278,20 +371,20 @@ export const supabaseProvider: BackendAdapter = {
 
       const { data, error } = await query;
       if (error) throw error;
-      return (data ?? []).map(mapCategory);
+      return (data ?? []).map((row) => mapCategory(row as CategoryRow));
     },
 
     async getCategoryBySlug(slug: string): Promise<Category | undefined> {
       const client = requireClient();
       const { data, error } = await client
         .from("categories")
-        .select("id, slug, name, gender, image_url, item_count, description, tagline")
+        .select(CATEGORY_SELECT)
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();
 
       if (error) throw error;
-      return data ? mapCategory(data) : undefined;
+      return data ? mapCategory(data as CategoryRow) : undefined;
     },
 
     async getRelatedProducts(
@@ -319,12 +412,12 @@ export const supabaseProvider: BackendAdapter = {
       const client = requireClient();
       const { data, error } = await client
         .from("customer_reviews")
-        .select("id, author, location, rating, comment, product_name, display_date")
+        .select(REVIEW_SELECT)
         .eq("is_published", true)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return (data ?? []).map(mapReview);
+      return (data ?? []).map((row) => mapReview(row as ReviewRow));
     },
   },
 
@@ -338,7 +431,7 @@ export const supabaseProvider: BackendAdapter = {
         throw new Error("Only JPEG, PNG, WebP, and AVIF images are allowed.");
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        throw new Error("Product image size must be 5 MB or smaller.");
+        throw new Error("Image size must be 5 MB or smaller.");
       }
 
       const client = requireClient();
@@ -360,12 +453,250 @@ export const supabaseProvider: BackendAdapter = {
       };
     },
 
-    async deleteProductImage(path: string): Promise<void> {
+    async deleteProductImage(pathOrUrl: string): Promise<void> {
+      const objectPath = extractStoragePath(pathOrUrl);
+      if (!objectPath) return;
+
       const client = requireClient();
       const { error } = await client.storage
         .from(backendConfig.supabaseStorageBucket)
-        .remove([path]);
+        .remove([objectPath]);
 
+      if (error) throw error;
+    },
+  },
+
+  auth: {
+    async getSessionUser(): Promise<AuthUser | null> {
+      const client = requireClient();
+      const { data, error } = await client.auth.getUser();
+      if (error || !data.user) return null;
+      return resolveSessionUserWithRole(data.user);
+    },
+
+    async refreshSessionUser(): Promise<AuthUser | null> {
+      const client = requireClient();
+      const { data, error } = await client.auth.refreshSession();
+      if (error || !data.user) return null;
+      return resolveSessionUserWithRole(data.user);
+    },
+
+    onAuthStateChange(callback: (user: AuthUser | null) => void): () => void {
+      const client = requireClient();
+      const { data } = client.auth.onAuthStateChange((_event, session) => {
+        if (!session?.user) {
+          callback(null);
+          return;
+        }
+        resolveSessionUserWithRole(session.user)
+          .then(callback)
+          .catch(() => callback(mapAuthUser(session.user)));
+      });
+
+      return () => {
+        data.subscription.unsubscribe();
+      };
+    },
+
+    async signInWithPassword(email: string, password: string): Promise<AuthUser> {
+      const client = requireClient();
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) throw error;
+      if (!data.user) throw new Error("Sign in did not return a user session.");
+
+      const resolved = await resolveSessionUserWithRole(data.user);
+      if (!resolved) throw new Error("Unable to load account profile.");
+      return resolved;
+    },
+
+    async signUp(
+      email: string,
+      password: string,
+      fullName?: string
+    ): Promise<SignUpResult> {
+      const client = requireClient();
+      const { data, error } = await client.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: fullName?.trim() ? { full_name: fullName.trim() } : undefined,
+        },
+      });
+
+      if (error) throw error;
+      const needsEmailConfirmation = Boolean(data.user && !data.session);
+      const user = data.session?.user
+        ? await resolveSessionUserWithRole(data.session.user)
+        : null;
+
+      return { user, needsEmailConfirmation };
+    },
+
+    async signOut(): Promise<void> {
+      const client = requireClient();
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+    },
+  },
+
+  admin: {
+    async getAllCategories(): Promise<AdminCategory[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("categories")
+        .select(CATEGORY_SELECT)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapCategory(row as CategoryRow));
+    },
+
+    async saveCategory(input: CategoryInput, id?: string): Promise<AdminCategory> {
+      const client = requireClient();
+      const payload = {
+        name: input.name.trim(),
+        slug: input.slug.trim().toLowerCase(),
+        gender: input.gender,
+        image_url: input.image.trim(),
+        item_count: input.itemCount ?? 0,
+        description: input.description?.trim() || null,
+        tagline: input.tagline?.trim() || null,
+        sort_order: input.sortOrder ?? 0,
+        is_active: input.isActive,
+      };
+
+      const query = id
+        ? client
+            .from("categories")
+            .update(payload)
+            .eq("id", Number(id))
+            .select(CATEGORY_SELECT)
+            .single()
+        : client.from("categories").insert(payload).select(CATEGORY_SELECT).single();
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return mapCategory(data as CategoryRow);
+    },
+
+    async deleteCategory(id: string): Promise<void> {
+      const client = requireClient();
+      const { error } = await client.from("categories").delete().eq("id", Number(id));
+      if (error) throw error;
+    },
+
+    async getAllProducts(): Promise<AdminProduct[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapProduct(row as ProductRow));
+    },
+
+    async saveProduct(input: ProductInput, id?: string): Promise<AdminProduct> {
+      const client = requireClient();
+      const normalizedImages = input.images.filter(Boolean);
+      const primaryImage = input.image.trim() || normalizedImages[0] || "";
+      const gallery =
+        normalizedImages.length > 0
+          ? normalizedImages
+          : primaryImage
+            ? [primaryImage]
+            : [];
+
+      const payload = {
+        name: input.name.trim(),
+        slug: input.slug.trim().toLowerCase(),
+        category_id: Number(input.categoryId),
+        gender: input.gender,
+        price: input.price,
+        old_price: input.oldPrice && input.oldPrice > 0 ? input.oldPrice : null,
+        image_url: primaryImage,
+        images: gallery,
+        description: input.description.trim(),
+        fabric: input.fabric?.trim() || null,
+        work: input.work?.trim() || null,
+        sizes: input.sizes,
+        colors: input.colors,
+        featured: input.featured,
+        best_seller: input.bestSeller,
+        is_new_arrival: input.isNewArrival,
+        in_stock: input.inStock,
+        is_active: input.isActive,
+      };
+
+      const query = id
+        ? client
+            .from("products")
+            .update(payload)
+            .eq("id", Number(id))
+            .select(PRODUCT_SELECT)
+            .single()
+        : client.from("products").insert(payload).select(PRODUCT_SELECT).single();
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return mapProduct(data as ProductRow);
+    },
+
+    async deleteProduct(id: string): Promise<void> {
+      const client = requireClient();
+      const { error } = await client.from("products").delete().eq("id", Number(id));
+      if (error) throw error;
+    },
+
+    async getAllReviews(): Promise<AdminReview[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("customer_reviews")
+        .select(REVIEW_SELECT)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapReview(row as ReviewRow));
+    },
+
+    async saveReview(input: ReviewInput, id?: string): Promise<AdminReview> {
+      const client = requireClient();
+      const payload = {
+        author: input.author.trim(),
+        location: input.location.trim(),
+        rating: input.rating,
+        comment: input.comment.trim(),
+        product_name: input.productName.trim(),
+        display_date: input.date.trim() || "Just now",
+        product_id: input.productId ? Number(input.productId) : null,
+        is_published: input.isPublished,
+      };
+
+      const query = id
+        ? client
+            .from("customer_reviews")
+            .update(payload)
+            .eq("id", Number(id))
+            .select(REVIEW_SELECT)
+            .single()
+        : client.from("customer_reviews").insert(payload).select(REVIEW_SELECT).single();
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return mapReview(data as ReviewRow);
+    },
+
+    async deleteReview(id: string): Promise<void> {
+      const client = requireClient();
+      const { error } = await client
+        .from("customer_reviews")
+        .delete()
+        .eq("id", Number(id));
       if (error) throw error;
     },
   },

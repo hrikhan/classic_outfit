@@ -105,17 +105,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               : "from-[#701E2E] via-[#94384B] to-[#B3723E]"
           } bg-clip-text text-transparent group-hover:opacity-90 transition-opacity ${
             size === "sm"
-              ? "text-base sm:text-lg tracking-normal sm:tracking-wider"
+              ? "text-sm sm:text-lg tracking-normal sm:tracking-wider"
               : size === "lg"
               ? "text-2xl sm:text-3xl"
-              : "text-base xs:text-lg sm:text-xl md:text-2xl"
+              : "text-base sm:text-xl md:text-2xl"
           }`}
         >
           CLASSIC OUTFIT
         </span>
 
         <span
-          className={`font-sans font-bold uppercase tracking-[0.2em] sm:tracking-[0.25em] flex items-center gap-1 mt-0.5 sm:mt-1 ${
+          className={`font-sans font-bold uppercase tracking-[0.12em] sm:tracking-[0.25em] flex items-center gap-1 mt-0.5 sm:mt-1 ${
             inverted ? "text-neutral-400" : "text-amber-700"
           } ${size === "sm" ? "text-[8px]" : "text-[8px] sm:text-[9.5px]"}`}
         >

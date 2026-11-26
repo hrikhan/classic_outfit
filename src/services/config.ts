@@ -1,4 +1,4 @@
-export type BackendProviderName = "supabase" | "custom" | "mock";
+export type BackendProviderName = "supabase" | "custom";
 
 export interface BackendConfig {
   provider: BackendProviderName;
@@ -10,19 +10,12 @@ export interface BackendConfig {
 
 function resolveProvider(): BackendProviderName {
   const explicit = import.meta.env.VITE_BACKEND_PROVIDER?.trim().toLowerCase();
-  const hasSupabase = Boolean(
-    import.meta.env.VITE_SUPABASE_URL?.trim() &&
-      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
-  );
   const hasCustomApi = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
 
-  if (explicit === "custom" && hasCustomApi) return "custom";
-  if (explicit === "mock") return "mock";
-  if (explicit === "supabase" && hasSupabase) return "supabase";
-
-  if (hasSupabase) return "supabase";
-  if (hasCustomApi) return "custom";
-  return "mock";
+  if (explicit === "custom" || (!import.meta.env.VITE_SUPABASE_URL?.trim() && hasCustomApi)) {
+    return "custom";
+  }
+  return "supabase";
 }
 
 export const backendConfig: BackendConfig = {

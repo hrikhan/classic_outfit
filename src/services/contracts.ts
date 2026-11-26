@@ -1,8 +1,26 @@
-import type { Category, CustomerReview, FilterState, Gender, Product } from "@/types";
+import type {
+  AdminCategory,
+  AdminProduct,
+  AdminReview,
+  AuthUser,
+  Category,
+  CategoryInput,
+  CustomerReview,
+  FilterState,
+  Gender,
+  Product,
+  ProductInput,
+  ReviewInput,
+} from "@/types";
 
 export interface UploadImageResult {
   path: string;
   url: string;
+}
+
+export interface SignUpResult {
+  user: AuthUser | null;
+  needsEmailConfirmation: boolean;
 }
 
 export interface CatalogRepository {
@@ -30,12 +48,35 @@ export interface ReviewRepository {
 export interface StorageRepository {
   getPublicImageUrl(pathOrUrl: string): string;
   uploadProductImage(file: File, folder?: string): Promise<UploadImageResult>;
-  deleteProductImage(path: string): Promise<void>;
+  deleteProductImage(pathOrUrl: string): Promise<void>;
+}
+
+export interface AuthRepository {
+  getSessionUser(): Promise<AuthUser | null>;
+  refreshSessionUser(): Promise<AuthUser | null>;
+  onAuthStateChange(callback: (user: AuthUser | null) => void): () => void;
+  signInWithPassword(email: string, password: string): Promise<AuthUser>;
+  signUp(email: string, password: string, fullName?: string): Promise<SignUpResult>;
+  signOut(): Promise<void>;
+}
+
+export interface AdminRepository {
+  getAllCategories(): Promise<AdminCategory[]>;
+  saveCategory(input: CategoryInput, id?: string): Promise<AdminCategory>;
+  deleteCategory(id: string): Promise<void>;
+  getAllProducts(): Promise<AdminProduct[]>;
+  saveProduct(input: ProductInput, id?: string): Promise<AdminProduct>;
+  deleteProduct(id: string): Promise<void>;
+  getAllReviews(): Promise<AdminReview[]>;
+  saveReview(input: ReviewInput, id?: string): Promise<AdminReview>;
+  deleteReview(id: string): Promise<void>;
 }
 
 export interface BackendAdapter {
-  readonly name: "supabase" | "custom" | "mock";
+  readonly name: "supabase" | "custom";
   readonly catalog: CatalogRepository;
   readonly reviews: ReviewRepository;
   readonly storage: StorageRepository;
+  readonly auth: AuthRepository;
+  readonly admin: AdminRepository;
 }

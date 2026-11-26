@@ -6,12 +6,14 @@ import { ProductsPage } from "@/pages/ProductsPage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { AboutPage } from "@/pages/AboutPage";
 import { ContactPage } from "@/pages/ContactPage";
+import { AdminPage } from "@/pages/AdminPage";
 
 export function App() {
   return (
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="products" element={<ProductsPage />} />

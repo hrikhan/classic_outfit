@@ -76,12 +76,12 @@ export const LocationContactSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
                 <a
                   href={BRAND_WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20BA5A] text-white px-5 py-3 rounded-xl font-bold text-xs shadow-xs transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20BA5A] text-white px-5 py-3 rounded-xl font-bold text-xs shadow-xs transition-colors min-h-[44px]"
                 >
                   <MessageCircle className="w-4 h-4 fill-current" />
                   <span>Chat on WhatsApp</span>
@@ -91,7 +91,7 @@ export const LocationContactSection: React.FC = () => {
                   href="https://maps.google.com/?q=Nagurpur+Tangail+Bangladesh"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 px-5 py-3 rounded-xl font-semibold text-xs transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 px-5 py-3 rounded-xl font-semibold text-xs transition-colors min-h-[44px]"
                 >
                   <Navigation className="w-4 h-4 text-brand-accent" />
                   <span>Open in Google Maps</span>
@@ -103,7 +103,7 @@ export const LocationContactSection: React.FC = () => {
             <div className="lg:col-span-6">
               <div className="relative aspect-4/3 rounded-2xl overflow-hidden shadow-md border-2 border-white bg-gray-200">
                 <img
-                  src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80"
+                  src="/images/banner_three_piece_royal_clean.jpg"
                   alt="CLASSIC OUTFIT Storefront Nagurpur"
                   className="w-full h-full object-cover"
                 />

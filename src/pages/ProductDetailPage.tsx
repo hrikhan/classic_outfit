@@ -159,7 +159,7 @@ export const ProductDetailPage: React.FC = () => {
               />
 
               {/* Quick Inquiry on WhatsApp */}
-              <div className="bg-brand-surface rounded-2xl p-3.5 flex items-center justify-between border border-gray-100">
+              <div className="bg-brand-surface rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-gray-100">
                 <div className="flex items-center gap-2 text-xs text-gray-700">
                   <HelpCircle className="w-4 h-4 text-brand-accent shrink-0" />
                   <span>Have questions about size or fabric?</span>

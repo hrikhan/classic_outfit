@@ -19,6 +19,8 @@ export const CategoryScroller: React.FC<CategoryScrollerProps> = ({ categories }
     }
   };
 
+  if (categories.length === 0) return null;
+
   return (
     <section className="py-6 sm:py-10 bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">

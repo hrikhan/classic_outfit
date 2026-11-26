@@ -70,21 +70,21 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
           <span>Product Specifications</span>
         </div>
         {product.fabric && (
-          <div className="flex justify-between py-1 border-b border-gray-200/60">
-            <span className="text-brand-muted">Fabric / Material:</span>
-            <span className="font-medium text-gray-800 text-right">{product.fabric}</span>
+          <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-gray-200/60">
+            <span className="text-brand-muted shrink-0">Fabric / Material:</span>
+            <span className="font-medium text-gray-800 sm:text-right">{product.fabric}</span>
           </div>
         )}
         {product.work && (
-          <div className="flex justify-between py-1 border-b border-gray-200/60">
-            <span className="text-brand-muted">Work / Embellishment:</span>
-            <span className="font-medium text-gray-800 text-right">{product.work}</span>
+          <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-gray-200/60">
+            <span className="text-brand-muted shrink-0">Work / Embellishment:</span>
+            <span className="font-medium text-gray-800 sm:text-right">{product.work}</span>
           </div>
         )}
-        <div className="flex justify-between py-1">
-          <span className="text-brand-muted">Dispatched From:</span>
+        <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 py-1.5">
+          <span className="text-brand-muted shrink-0">Dispatched From:</span>
           <span className="font-medium text-gray-800 flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-brand-accent" />
+            <MapPin className="w-3.5 h-3.5 text-brand-accent shrink-0" />
             {BRAND_LOCATION}
           </span>
         </div>

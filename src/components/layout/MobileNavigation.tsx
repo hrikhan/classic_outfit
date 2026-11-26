@@ -156,9 +156,16 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
             <Link
               to="/contact"
               onClick={handleLinkClick}
-              className="block px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
+              className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
             >
               Contact & Store Location
+            </Link>
+            <Link
+              to="/admin"
+              onClick={handleLinkClick}
+              className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
+            >
+              Admin Panel
             </Link>
           </div>
         </div>
