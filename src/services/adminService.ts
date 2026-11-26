@@ -1,11 +1,13 @@
 import { getBackendAdapter } from "@/services/providerRegistry";
 import type {
   AdminCategory,
+  AdminOrder,
   AdminProduct,
   AdminReview,
   BannerInput,
   CategoryInput,
   HeroBanner,
+  OrderStatus,
   ProductInput,
   ReviewInput,
 } from "@/types";
@@ -57,6 +59,22 @@ export const adminService = {
 
   deleteBanner(id: string): Promise<void> {
     return getBackendAdapter().admin.deleteBanner(id);
+  },
+
+  getAllOrders(): Promise<AdminOrder[]> {
+    return getBackendAdapter().admin.getAllOrders();
+  },
+
+  updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+    return getBackendAdapter().admin.updateOrderStatus(orderId, status);
+  },
+
+  deleteOrder(orderId: string): Promise<void> {
+    return getBackendAdapter().admin.deleteOrder(orderId);
+  },
+
+  clearDummyProductsAndReviews(): Promise<void> {
+    return getBackendAdapter().admin.clearDummyProductsAndReviews();
   },
 
   clearCatalogData(): Promise<void> {

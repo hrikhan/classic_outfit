@@ -2,6 +2,7 @@ import { backendConfig } from "@/services/config";
 import type { BackendAdapter, SignUpResult, UploadImageResult } from "@/services/contracts";
 import type {
   AdminCategory,
+  AdminOrder,
   AdminProduct,
   AdminReview,
   AuthUser,
@@ -12,9 +13,13 @@ import type {
   FilterState,
   Gender,
   HeroBanner,
+  OrderStatus,
+  PlaceOrderInput,
+  PlaceOrderResult,
   Product,
   ProductInput,
   ReviewInput,
+  TrackedOrder,
 } from "@/types";
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -142,6 +147,25 @@ export const customApiProvider: BackendAdapter = {
     },
   },
 
+  orders: {
+    async placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
+      return apiRequest<PlaceOrderResult>("/orders", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+    },
+
+    async trackOrdersByPhone(phone: string): Promise<TrackedOrder[]> {
+      return apiRequest<TrackedOrder[]>(
+        `/orders/track?phone=${encodeURIComponent(phone)}`
+      );
+    },
+
+    async getMyOrders(): Promise<AdminOrder[]> {
+      return apiRequest<AdminOrder[]>("/orders/me");
+    },
+  },
+
   storage: {
     getPublicImageUrl(pathOrUrl: string): string {
       if (
@@ -172,6 +196,14 @@ export const customApiProvider: BackendAdapter = {
       await apiRequest<void>(`/storage/${encodeURIComponent(pathOrUrl)}`, {
         method: "DELETE",
       });
+    },
+
+    async uploadBannerMedia(file: File, folder = "banners"): Promise<UploadImageResult> {
+      return this.uploadProductImage(file, folder);
+    },
+
+    async deleteBannerMedia(pathOrUrl: string): Promise<void> {
+      return this.deleteProductImage(pathOrUrl);
     },
   },
 
@@ -286,6 +318,27 @@ export const customApiProvider: BackendAdapter = {
       await apiRequest<void>(`/admin/banners/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
+    },
+
+    async getAllOrders(): Promise<AdminOrder[]> {
+      return apiRequest<AdminOrder[]>("/admin/orders");
+    },
+
+    async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+      await apiRequest<void>(`/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+    },
+
+    async deleteOrder(orderId: string): Promise<void> {
+      await apiRequest<void>(`/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "DELETE",
+      });
+    },
+
+    async clearDummyProductsAndReviews(): Promise<void> {
+      await apiRequest<void>("/admin/catalog/clear-products", { method: "DELETE" });
     },
 
     async clearCatalogData(): Promise<void> {

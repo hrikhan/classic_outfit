@@ -46,6 +46,15 @@ export const TRANSLATIONS = {
     categories: "Categories",
     login: "Login",
     admin: "Admin",
+    account: "Account",
+    cart: "Cart",
+    addToCart: "Add to Cart",
+    trackOrder: "Track Order",
+    checkout: "Checkout",
+    emptyCart: "Your cart is empty.",
+    continueShopping: "Continue Shopping",
+    subtotal: "Subtotal",
+    proceedCheckout: "Checkout (No Login Needed)",
 
     // Announcement bar
     announcements: [
@@ -182,6 +191,15 @@ export const TRANSLATIONS = {
     categories: "ক্যাটাগরি",
     login: "লগইন",
     admin: "অ্যাডমিন",
+    account: "অ্যাকাউন্ট",
+    cart: "কার্ট",
+    addToCart: "কার্টে যোগ করুন",
+    trackOrder: "অর্ডার ট্র্যাক",
+    checkout: "চেকআউট",
+    emptyCart: "আপনার কার্ট খালি।",
+    continueShopping: "কেনাকাটা চালিয়ে যান",
+    subtotal: "সাবটোটাল",
+    proceedCheckout: "অর্ডার করুন (লগইন ছাড়াই)",
 
     // Announcement bar
     announcements: [

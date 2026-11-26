@@ -5,6 +5,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { WhatsAppFloatingButton } from "../common/WhatsAppFloatingButton";
 import { ScrollToTop } from "../common/ScrollToTop";
+import { CartDrawer } from "../cart/CartDrawer";
 
 export const Layout: React.FC = () => {
   return (
@@ -16,6 +17,7 @@ export const Layout: React.FC = () => {
         <Outlet />
       </main>
       <Footer />
+      <CartDrawer />
       <WhatsAppFloatingButton />
     </div>
   );

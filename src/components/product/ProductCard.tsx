@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, Heart, ArrowUpRight } from "lucide-react";
+import { MessageCircle, Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types";
 import { calculateDiscount } from "@/utils/currency";
 import { createWhatsAppOrderUrl } from "@/utils/whatsapp";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 interface ProductCardProps {
   product: Product;
@@ -12,12 +13,24 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { formatCurrency, t, language } = useLanguage();
+  const { addItem } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const discount = calculateDiscount(product.price, product.oldPrice);
 
   const secondImage =
     product.images && product.images.length > 1 ? product.images[1] : null;
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.inStock) return;
+    addItem(product, {
+      size: product.sizes?.[0],
+      color: product.colors?.[0],
+      quantity: 1,
+    });
+  };
 
   const handleWhatsAppQuickOrder = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -147,20 +160,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
         </div>
 
-        {/* Sleek WhatsApp Order CTA */}
-        <button
-          type="button"
-          onClick={handleWhatsAppQuickOrder}
-          disabled={!product.inStock}
-          aria-label={`Order ${product.name} via WhatsApp`}
-          className="mt-auto w-full flex items-center justify-between gap-1.5 bg-[#25D366]/12 hover:bg-[#25D366] text-[#15803D] hover:text-white border border-[#25D366]/30 hover:border-[#25D366] disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 active:scale-[0.98] min-h-[38px]"
-        >
-          <span className="inline-flex items-center gap-1.5 min-w-0">
-            <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-            <span className="truncate">{t("orderWhatsAppPrice")}</span>
-          </span>
-          <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-75" />
-        </button>
+        {/* Add to Cart + Quick WhatsApp Row */}
+        <div className="mt-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={!product.inStock}
+            aria-label={`Add ${product.name} to cart`}
+            className="flex-1 min-w-0 flex items-center justify-center gap-1.5 bg-brand-primary hover:bg-brand-accent text-white disabled:bg-gray-200 disabled:text-gray-400 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors active:scale-[0.98] min-h-[38px]"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t("addToCart")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleWhatsAppQuickOrder}
+            disabled={!product.inStock}
+            title={t("orderWhatsAppPrice")}
+            aria-label={`Order ${product.name} via WhatsApp`}
+            className="shrink-0 inline-flex items-center justify-center bg-[#25D366]/12 hover:bg-[#25D366] text-[#15803D] hover:text-white border border-[#25D366]/30 hover:border-[#25D366] disabled:bg-gray-100 disabled:border-gray-200 disabled:text-gray-400 w-[38px] h-[38px] rounded-xl transition-all duration-200 active:scale-[0.98]"
+          >
+            <MessageCircle className="w-4 h-4 fill-current" />
+          </button>
+        </div>
       </div>
     </article>
   );

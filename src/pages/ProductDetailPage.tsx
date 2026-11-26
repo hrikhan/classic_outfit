@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { productService } from "@/services/productService";
 import type { Product } from "@/types";
 import { Breadcrumb } from "@/components/common/Breadcrumb";
@@ -10,12 +10,15 @@ import { ColorSelector } from "@/components/product/ColorSelector";
 import { QuantitySelector } from "@/components/product/QuantitySelector";
 import { WhatsAppOrderButton } from "@/components/product/WhatsAppOrderButton";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
-import { ArrowLeft, MessageCircle, HelpCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, HelpCircle, ShoppingBag, Zap } from "lucide-react";
 import { BRAND_WHATSAPP_URL } from "@/constants";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 export const ProductDetailPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { addItem } = useCart();
+  const navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,8 +152,48 @@ export const ProductDetailPage: React.FC = () => {
               />
             </div>
 
-            {/* WhatsApp Direct Ordering Block */}
-            <div className="pt-4 border-t border-gray-100 space-y-4">
+            {/* Cart, Guest Checkout & WhatsApp Direct Ordering Block */}
+            <div className="pt-4 border-t border-gray-100 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={() =>
+                    addItem(product, {
+                      size: selectedSize,
+                      color: selectedColor,
+                      quantity,
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-2 bg-brand-surface hover:bg-gray-200 text-brand-primary border border-gray-200 disabled:opacity-50 font-bold text-sm py-3.5 px-4 rounded-xl transition-colors min-h-[48px]"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{t("addToCart")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={() => {
+                    addItem(product, {
+                      size: selectedSize,
+                      color: selectedColor,
+                      quantity,
+                      openDrawer: false,
+                    });
+                    navigate("/checkout");
+                  }}
+                  className="inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-accent text-white disabled:opacity-50 font-bold text-sm py-3.5 px-4 rounded-xl transition-colors min-h-[48px]"
+                >
+                  <Zap className="w-4 h-4" />
+                  <span>
+                    {language === "bn"
+                      ? "লগইন ছাড়াই অর্ডার করুন"
+                      : "Order Now (No Login)"}
+                  </span>
+                </button>
+              </div>
+
               <WhatsAppOrderButton
                 productName={product.name}
                 size={selectedSize}

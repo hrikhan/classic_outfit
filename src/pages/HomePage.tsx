@@ -122,10 +122,10 @@ export const HomePage: React.FC = () => {
                   <span>Chat on WhatsApp</span>
                 </a>
                 <Link
-                  to="/admin"
+                  to="/track-order"
                   className="w-full sm:w-auto inline-flex items-center justify-center bg-brand-primary hover:bg-brand-accent text-white px-5 py-3 rounded-xl font-semibold text-xs sm:text-sm min-h-[44px]"
                 >
-                  Open Admin Panel
+                  {t("trackOrder")}
                 </Link>
               </div>
             </div>

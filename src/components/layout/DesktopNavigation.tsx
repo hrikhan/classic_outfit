@@ -123,21 +123,14 @@ export const DesktopNavigation: React.FC = () => {
       </Link>
 
       <Link
-        to="/about"
+        to="/track-order"
         className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
-          isActive("/about") ? "text-brand-accent font-semibold" : "text-gray-700 hover:text-brand-accent"
+          isActive("/track-order")
+            ? "text-brand-accent font-semibold"
+            : "text-gray-700 hover:text-brand-accent"
         }`}
       >
-        {t("aboutUs")}
-      </Link>
-
-      <Link
-        to="/contact"
-        className={`px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors rounded-lg whitespace-nowrap ${
-          isActive("/contact") ? "text-brand-accent font-semibold" : "text-gray-700 hover:text-brand-accent"
-        }`}
-      >
-        {t("contact")}
+        {t("trackOrder")}
       </Link>
     </nav>
   );

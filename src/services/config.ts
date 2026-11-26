@@ -5,6 +5,7 @@ export interface BackendConfig {
   supabaseUrl: string;
   supabasePublishableKey: string;
   supabaseStorageBucket: string;
+  supabaseBannerBucket: string;
   customApiBaseUrl: string;
 }
 
@@ -24,5 +25,7 @@ export const backendConfig: BackendConfig = {
   supabasePublishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "",
   supabaseStorageBucket:
     import.meta.env.VITE_SUPABASE_STORAGE_BUCKET?.trim() || "product-images",
+  supabaseBannerBucket:
+    import.meta.env.VITE_SUPABASE_BANNER_BUCKET?.trim() || "banner-media",
   customApiBaseUrl: (import.meta.env.VITE_API_BASE_URL?.trim() ?? "").replace(/\/+$/, ""),
 };

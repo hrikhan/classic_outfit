@@ -1,10 +1,19 @@
 export type Gender = "women" | "men";
 export type UserRole = "admin" | "customer";
+export type BannerMediaType = "image" | "video";
+export type DeliveryArea = "tangail" | "outside";
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
 
 export interface AuthUser {
   id: string;
   email: string;
   fullName?: string;
+  phone?: string;
   role: UserRole;
 }
 
@@ -116,6 +125,7 @@ export interface HeroBanner {
   title: string;
   subtitle?: string;
   image: string;
+  mediaType: BannerMediaType;
   ctaText: string;
   ctaLink: string;
   sortOrder: number;
@@ -127,10 +137,75 @@ export interface BannerInput {
   title: string;
   subtitle?: string;
   image: string;
+  mediaType: BannerMediaType;
   ctaText: string;
   ctaLink: string;
   sortOrder: number;
   isActive: boolean;
+}
+
+export interface CartItem {
+  key: string;
+  productId: string;
+  slug: string;
+  name: string;
+  image: string;
+  price: number;
+  size?: string;
+  color?: string;
+  quantity: number;
+}
+
+export interface PlaceOrderInput {
+  customerName: string;
+  customerPhone: string;
+  deliveryArea: DeliveryArea;
+  deliveryAddress: string;
+  customerNote?: string;
+  items: {
+    productId: string;
+    size?: string;
+    color?: string;
+    quantity: number;
+  }[];
+}
+
+export interface PlaceOrderResult {
+  orderNumber: string;
+  subtotal: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  status: OrderStatus;
+}
+
+export interface OrderItemSummary {
+  productName: string;
+  productImage: string;
+  size?: string;
+  color?: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface TrackedOrder {
+  orderNumber: string;
+  status: OrderStatus;
+  deliveryArea: DeliveryArea;
+  subtotal: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  createdAt: string;
+  items: OrderItemSummary[];
+}
+
+export interface AdminOrder extends TrackedOrder {
+  id: string;
+  userId?: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  customerNote?: string;
 }
 
 export interface FilterState {

@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { X, ChevronRight, Phone, MessageCircle, MapPin, Sparkles, ChevronDown } from "lucide-react";
 import { useCategories } from "@/hooks/useCategories";
 import { BrandLogo } from "@/components/common/BrandLogo";
-import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { BRAND_PHONE_DISPLAY, BRAND_WHATSAPP_URL, BRAND_LOCATION } from "@/constants";
 
 interface MobileNavigationProps {
@@ -155,30 +154,34 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
               About Our Store
             </Link>
             <Link
+              to="/track-order"
+              onClick={handleLinkClick}
+              className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
+            >
+              Track Order
+            </Link>
+            <Link
+              to="/login"
+              onClick={handleLinkClick}
+              className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
+            >
+              Login / My Orders
+            </Link>
+            <Link
               to="/contact"
               onClick={handleLinkClick}
               className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
             >
               Contact & Store Location
             </Link>
-            <Link
-              to="/admin"
-              onClick={handleLinkClick}
-              className="px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-brand-accent rounded-lg min-h-[44px] flex items-center"
-            >
-              Admin Panel
-            </Link>
           </div>
         </div>
 
         {/* Drawer Footer Contact Bar */}
         <div className="p-4 bg-gray-50 border-t border-gray-100 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs text-brand-muted min-w-0">
-              <MapPin className="w-3.5 h-3.5 text-brand-accent shrink-0" />
-              <span className="truncate">{BRAND_LOCATION}</span>
-            </div>
-            <LanguageSwitcher />
+          <div className="flex items-center gap-2 text-xs text-brand-muted">
+            <MapPin className="w-3.5 h-3.5 text-brand-accent shrink-0" />
+            <span className="truncate">{BRAND_LOCATION}</span>
           </div>
 
           <a

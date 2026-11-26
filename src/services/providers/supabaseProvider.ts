@@ -5,19 +5,27 @@ import type { Database } from "@/services/providers/supabaseTypes";
 import { supabase } from "@/services/supabaseClient";
 import type {
   AdminCategory,
+  AdminOrder,
   AdminProduct,
   AdminReview,
   AuthUser,
   BannerInput,
+  BannerMediaType,
   Category,
   CategoryInput,
   CustomerReview,
+  DeliveryArea,
   FilterState,
   Gender,
   HeroBanner,
+  OrderItemSummary,
+  OrderStatus,
+  PlaceOrderInput,
+  PlaceOrderResult,
   Product,
   ProductInput,
   ReviewInput,
+  TrackedOrder,
 } from "@/types";
 
 type CategoryRow = Pick<
@@ -79,11 +87,42 @@ type BannerRow = Pick<
   | "title"
   | "subtitle"
   | "image_url"
+  | "media_type"
   | "cta_text"
   | "cta_link"
   | "sort_order"
   | "is_active"
 >;
+
+type OrderItemRow = Pick<
+  Database["public"]["Tables"]["order_items"]["Row"],
+  | "product_name"
+  | "product_image"
+  | "size"
+  | "color"
+  | "quantity"
+  | "unit_price"
+  | "line_total"
+>;
+
+type OrderRow = Pick<
+  Database["public"]["Tables"]["orders"]["Row"],
+  | "id"
+  | "order_number"
+  | "user_id"
+  | "customer_name"
+  | "customer_phone"
+  | "delivery_area"
+  | "delivery_address"
+  | "delivery_charge"
+  | "subtotal"
+  | "total_amount"
+  | "status"
+  | "customer_note"
+  | "created_at"
+> & {
+  order_items: OrderItemRow[] | null;
+};
 
 const CATEGORY_SELECT =
   "id, slug, name, gender, image_url, item_count, description, tagline, sort_order, is_active";
@@ -95,7 +134,10 @@ const REVIEW_SELECT =
   "id, product_id, author, location, rating, comment, product_name, display_date, is_published";
 
 const BANNER_SELECT =
-  "id, badge, title, subtitle, image_url, cta_text, cta_link, sort_order, is_active";
+  "id, badge, title, subtitle, image_url, media_type, cta_text, cta_link, sort_order, is_active";
+
+const ORDER_SELECT =
+  "id, order_number, user_id, customer_name, customer_phone, delivery_area, delivery_address, delivery_charge, subtotal, total_amount, status, customer_note, created_at, order_items(product_name, product_image, size, color, quantity, unit_price, line_total)";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -103,7 +145,13 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/webp",
   "image/avif",
 ]);
+const ALLOWED_BANNER_MEDIA_TYPES = new Set([
+  ...ALLOWED_IMAGE_TYPES,
+  "video/mp4",
+  "video/webm",
+]);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_BANNER_MEDIA_BYTES = 25 * 1024 * 1024;
 
 function requireClient() {
   if (!supabase) {
@@ -124,27 +172,69 @@ function isDirectUrl(pathOrUrl: string): boolean {
   );
 }
 
-function resolveImageUrl(pathOrUrl: string): string {
+function resolveMediaUrl(
+  pathOrUrl: string,
+  bucket = backendConfig.supabaseStorageBucket
+): string {
   if (isDirectUrl(pathOrUrl)) return pathOrUrl;
   const client = requireClient();
   const cleanPath = pathOrUrl.replace(/^\/+/, "");
-  const { data } = client.storage
-    .from(backendConfig.supabaseStorageBucket)
-    .getPublicUrl(cleanPath);
+  const { data } = client.storage.from(bucket).getPublicUrl(cleanPath);
   return data.publicUrl;
 }
 
-function extractStoragePath(pathOrUrl: string): string | null {
+function extractStoragePath(pathOrUrl: string, bucket: string): string | null {
   if (!pathOrUrl || pathOrUrl.startsWith("/") || pathOrUrl.startsWith("data:")) {
     return null;
   }
   if (!pathOrUrl.startsWith("http://") && !pathOrUrl.startsWith("https://")) {
     return pathOrUrl.replace(/^\/+/, "");
   }
-  const marker = `/storage/v1/object/public/${backendConfig.supabaseStorageBucket}/`;
+  const marker = `/storage/v1/object/public/${bucket}/`;
   const idx = pathOrUrl.indexOf(marker);
   if (idx === -1) return null;
   return decodeURIComponent(pathOrUrl.slice(idx + marker.length));
+}
+
+async function uploadToBucket(
+  file: File,
+  bucket: string,
+  folder: string,
+  allowedTypes: Set<string>,
+  maxBytes: number,
+  maxLabel: string
+): Promise<UploadImageResult> {
+  if (!allowedTypes.has(file.type)) {
+    throw new Error(`Unsupported file type "${file.type}".`);
+  }
+  if (file.size > maxBytes) {
+    throw new Error(`File size must be ${maxLabel} or smaller.`);
+  }
+
+  const client = requireClient();
+  const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
+  const cleanFolder = folder.replace(/^\/+|\/+$/g, "");
+  const objectPath = `${cleanFolder}/${Date.now()}-${safeName}`;
+
+  const { data, error } = await client.storage.from(bucket).upload(objectPath, file, {
+    cacheControl: "3600",
+    upsert: false,
+  });
+
+  if (error) throw error;
+  return {
+    path: data.path,
+    url: resolveMediaUrl(data.path, bucket),
+  };
+}
+
+async function removeFromBucket(pathOrUrl: string, bucket: string): Promise<void> {
+  const objectPath = extractStoragePath(pathOrUrl, bucket);
+  if (!objectPath) return;
+
+  const client = requireClient();
+  const { error } = await client.storage.from(bucket).remove([objectPath]);
+  if (error) throw error;
 }
 
 function mapCategory(row: CategoryRow): AdminCategory {
@@ -153,7 +243,7 @@ function mapCategory(row: CategoryRow): AdminCategory {
     name: row.name,
     slug: row.slug,
     gender: row.gender as Gender,
-    image: resolveImageUrl(row.image_url),
+    image: resolveMediaUrl(row.image_url),
     itemCount: row.item_count,
     description: row.description ?? undefined,
     tagline: row.tagline ?? undefined,
@@ -175,8 +265,8 @@ function mapProduct(row: ProductRow): AdminProduct {
     gender: row.gender as Gender,
     price: Number(row.price),
     oldPrice: row.old_price !== null ? Number(row.old_price) : undefined,
-    image: resolveImageUrl(row.image_url),
-    images: (row.images ?? []).map(resolveImageUrl),
+    image: resolveMediaUrl(row.image_url),
+    images: (row.images ?? []).map((img) => resolveMediaUrl(img)),
     description: row.description,
     fabric: row.fabric ?? undefined,
     work: row.work ?? undefined,
@@ -210,7 +300,8 @@ function mapBanner(row: BannerRow): HeroBanner {
     badge: row.badge ?? undefined,
     title: row.title,
     subtitle: row.subtitle ?? undefined,
-    image: resolveImageUrl(row.image_url),
+    image: resolveMediaUrl(row.image_url, backendConfig.supabaseBannerBucket),
+    mediaType: (row.media_type === "video" ? "video" : "image") as BannerMediaType,
     ctaText: row.cta_text,
     ctaLink: row.cta_link,
     sortOrder: row.sort_order,
@@ -218,7 +309,40 @@ function mapBanner(row: BannerRow): HeroBanner {
   };
 }
 
-function mapAuthUser(user: User, fullNameOverride?: string | null): AuthUser {
+function mapOrder(row: OrderRow): AdminOrder {
+  const items: OrderItemSummary[] = (row.order_items ?? []).map((item) => ({
+    productName: item.product_name,
+    productImage: resolveMediaUrl(item.product_image),
+    size: item.size ?? undefined,
+    color: item.color ?? undefined,
+    quantity: item.quantity,
+    unitPrice: Number(item.unit_price),
+    lineTotal: Number(item.line_total),
+  }));
+
+  return {
+    id: String(row.id),
+    userId: row.user_id ?? undefined,
+    orderNumber: row.order_number,
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    deliveryArea: row.delivery_area as DeliveryArea,
+    deliveryAddress: row.delivery_address,
+    deliveryCharge: Number(row.delivery_charge),
+    subtotal: Number(row.subtotal),
+    totalAmount: Number(row.total_amount),
+    status: row.status as OrderStatus,
+    customerNote: row.customer_note ?? undefined,
+    createdAt: row.created_at,
+    items,
+  };
+}
+
+function mapAuthUser(
+  user: User,
+  fullNameOverride?: string | null,
+  phoneOverride?: string | null
+): AuthUser {
   const appRole = user.app_metadata?.role === "admin" ? "admin" : "customer";
   const metaName =
     typeof user.user_metadata?.full_name === "string"
@@ -229,6 +353,7 @@ function mapAuthUser(user: User, fullNameOverride?: string | null): AuthUser {
     id: user.id,
     email: user.email ?? "",
     fullName: fullNameOverride || metaName,
+    phone: phoneOverride ?? undefined,
     role: appRole,
   };
 }
@@ -239,18 +364,18 @@ async function resolveSessionUserWithRole(user: User | null): Promise<AuthUser |
 
   const { data: profile } = await client
     .from("profiles")
-    .select("role, full_name")
+    .select("role, full_name, phone")
     .eq("id", user.id)
     .maybeSingle();
 
   if (profile?.role === "admin" && user.app_metadata?.role !== "admin") {
     const { data: refreshed } = await client.auth.refreshSession();
     if (refreshed.user) {
-      return mapAuthUser(refreshed.user, profile.full_name);
+      return mapAuthUser(refreshed.user, profile.full_name, profile.phone);
     }
   }
 
-  return mapAuthUser(user, profile?.full_name);
+  return mapAuthUser(user, profile?.full_name, profile?.phone);
 }
 
 export const supabaseProvider: BackendAdapter = {
@@ -468,48 +593,88 @@ export const supabaseProvider: BackendAdapter = {
     },
   },
 
+  orders: {
+    async placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
+      const client = requireClient();
+      const { data, error } = await client.rpc("place_order", {
+        p_customer_name: input.customerName,
+        p_customer_phone: input.customerPhone,
+        p_delivery_area: input.deliveryArea,
+        p_delivery_address: input.deliveryAddress,
+        p_customer_note: input.customerNote ?? undefined,
+        p_items: input.items,
+      });
+
+      if (error) throw new Error(error.message || "Failed to place order.");
+      return data as unknown as PlaceOrderResult;
+    },
+
+    async trackOrdersByPhone(phone: string): Promise<TrackedOrder[]> {
+      const client = requireClient();
+      const { data, error } = await client.rpc("track_orders_by_phone", {
+        p_phone: phone,
+      });
+
+      if (error) throw new Error(error.message || "Unable to look up orders.");
+      const list = Array.isArray(data) ? (data as unknown as TrackedOrder[]) : [];
+      return list.map((order) => ({
+        ...order,
+        items: (order.items ?? []).map((item) => ({
+          ...item,
+          productImage: resolveMediaUrl(item.productImage),
+        })),
+      }));
+    },
+
+    async getMyOrders(): Promise<AdminOrder[]> {
+      const client = requireClient();
+      const { data: userData } = await client.auth.getUser();
+      if (!userData.user) return [];
+
+      const { data, error } = await client
+        .from("orders")
+        .select(ORDER_SELECT)
+        .eq("user_id", userData.user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapOrder(row as OrderRow));
+    },
+  },
+
   storage: {
     getPublicImageUrl(pathOrUrl: string): string {
-      return resolveImageUrl(pathOrUrl);
+      return resolveMediaUrl(pathOrUrl);
     },
 
-    async uploadProductImage(file: File, folder = "products"): Promise<UploadImageResult> {
-      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-        throw new Error("Only JPEG, PNG, WebP, and AVIF images are allowed.");
-      }
-      if (file.size > MAX_IMAGE_BYTES) {
-        throw new Error("Image size must be 5 MB or smaller.");
-      }
-
-      const client = requireClient();
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
-      const cleanFolder = folder.replace(/^\/+|\/+$/g, "");
-      const objectPath = `${cleanFolder}/${Date.now()}-${safeName}`;
-
-      const { data, error } = await client.storage
-        .from(backendConfig.supabaseStorageBucket)
-        .upload(objectPath, file, {
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (error) throw error;
-      return {
-        path: data.path,
-        url: resolveImageUrl(data.path),
-      };
+    uploadProductImage(file: File, folder = "products"): Promise<UploadImageResult> {
+      return uploadToBucket(
+        file,
+        backendConfig.supabaseStorageBucket,
+        folder,
+        ALLOWED_IMAGE_TYPES,
+        MAX_IMAGE_BYTES,
+        "5 MB"
+      );
     },
 
-    async deleteProductImage(pathOrUrl: string): Promise<void> {
-      const objectPath = extractStoragePath(pathOrUrl);
-      if (!objectPath) return;
+    deleteProductImage(pathOrUrl: string): Promise<void> {
+      return removeFromBucket(pathOrUrl, backendConfig.supabaseStorageBucket);
+    },
 
-      const client = requireClient();
-      const { error } = await client.storage
-        .from(backendConfig.supabaseStorageBucket)
-        .remove([objectPath]);
+    uploadBannerMedia(file: File, folder = "banners"): Promise<UploadImageResult> {
+      return uploadToBucket(
+        file,
+        backendConfig.supabaseBannerBucket,
+        folder,
+        ALLOWED_BANNER_MEDIA_TYPES,
+        MAX_BANNER_MEDIA_BYTES,
+        "25 MB"
+      );
+    },
 
-      if (error) throw error;
+    deleteBannerMedia(pathOrUrl: string): Promise<void> {
+      return removeFromBucket(pathOrUrl, backendConfig.supabaseBannerBucket);
     },
   },
 
@@ -766,6 +931,7 @@ export const supabaseProvider: BackendAdapter = {
         title: input.title.trim(),
         subtitle: input.subtitle?.trim() || null,
         image_url: input.image.trim(),
+        media_type: input.mediaType,
         cta_text: input.ctaText.trim() || "Shop Now",
         cta_link: input.ctaLink.trim() || "/products",
         sort_order: input.sortOrder ?? 0,
@@ -792,12 +958,43 @@ export const supabaseProvider: BackendAdapter = {
       if (error) throw error;
     },
 
-    async clearCatalogData(): Promise<void> {
+    async getAllOrders(): Promise<AdminOrder[]> {
+      const client = requireClient();
+      const { data, error } = await client
+        .from("orders")
+        .select(ORDER_SELECT)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return (data ?? []).map((row) => mapOrder(row as OrderRow));
+    },
+
+    async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+      const client = requireClient();
+      const { error } = await client
+        .from("orders")
+        .update({ status })
+        .eq("id", Number(orderId));
+      if (error) throw error;
+    },
+
+    async deleteOrder(orderId: string): Promise<void> {
+      const client = requireClient();
+      const { error } = await client.from("orders").delete().eq("id", Number(orderId));
+      if (error) throw error;
+    },
+
+    async clearDummyProductsAndReviews(): Promise<void> {
       const client = requireClient();
       const revRes = await client.from("customer_reviews").delete().gt("id", 0);
       if (revRes.error) throw revRes.error;
       const prodRes = await client.from("products").delete().gt("id", 0);
       if (prodRes.error) throw prodRes.error;
+    },
+
+    async clearCatalogData(): Promise<void> {
+      await this.clearDummyProductsAndReviews();
+      const client = requireClient();
       const catRes = await client.from("categories").delete().gt("id", 0);
       if (catRes.error) throw catRes.error;
       const banRes = await client.from("hero_banners").delete().gt("id", 0);

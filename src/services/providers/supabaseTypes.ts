@@ -113,6 +113,7 @@ export type Database = {
           id: number;
           image_url: string;
           is_active: boolean;
+          media_type: string;
           sort_order: number;
           subtitle: string | null;
           title: string;
@@ -126,6 +127,7 @@ export type Database = {
           id?: never;
           image_url: string;
           is_active?: boolean;
+          media_type?: string;
           sort_order?: number;
           subtitle?: string | null;
           title: string;
@@ -139,10 +141,119 @@ export type Database = {
           id?: never;
           image_url?: string;
           is_active?: boolean;
+          media_type?: string;
           sort_order?: number;
           subtitle?: string | null;
           title?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      order_items: {
+        Row: {
+          color: string | null;
+          id: number;
+          line_total: number;
+          order_id: number;
+          product_id: number | null;
+          product_image: string;
+          product_name: string;
+          quantity: number;
+          size: string | null;
+          unit_price: number;
+        };
+        Insert: {
+          color?: string | null;
+          id?: never;
+          line_total: number;
+          order_id: number;
+          product_id?: number | null;
+          product_image: string;
+          product_name: string;
+          quantity: number;
+          size?: string | null;
+          unit_price: number;
+        };
+        Update: {
+          color?: string | null;
+          id?: never;
+          line_total: number;
+          order_id?: number;
+          product_id?: number | null;
+          product_image: string;
+          product_name: string;
+          quantity?: number;
+          size?: string | null;
+          unit_price?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          created_at: string;
+          customer_name: string;
+          customer_note: string | null;
+          customer_phone: string;
+          delivery_address: string;
+          delivery_area: string;
+          delivery_charge: number;
+          id: number;
+          order_number: string;
+          payment_method: string;
+          status: string;
+          subtotal: number;
+          total_amount: number;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          customer_name: string;
+          customer_note?: string | null;
+          customer_phone: string;
+          delivery_address: string;
+          delivery_area: string;
+          delivery_charge?: number;
+          id?: never;
+          order_number: string;
+          payment_method?: string;
+          status?: string;
+          subtotal: number;
+          total_amount: number;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          customer_name?: string;
+          customer_note?: string | null;
+          customer_phone?: string;
+          delivery_address?: string;
+          delivery_area?: string;
+          delivery_charge?: number;
+          id?: never;
+          order_number?: string;
+          payment_method?: string;
+          status?: string;
+          subtotal?: number;
+          total_amount?: number;
+          updated_at?: string;
+          user_id?: string | null;
         };
         Relationships: [];
       };
@@ -232,6 +343,7 @@ export type Database = {
           email: string;
           full_name: string | null;
           id: string;
+          phone: string | null;
           role: string;
           updated_at: string;
         };
@@ -240,6 +352,7 @@ export type Database = {
           email: string;
           full_name?: string | null;
           id: string;
+          phone?: string | null;
           role?: string;
           updated_at?: string;
         };
@@ -248,6 +361,7 @@ export type Database = {
           email?: string;
           full_name?: string | null;
           id?: string;
+          phone?: string | null;
           role?: string;
           updated_at?: string;
         };
@@ -258,7 +372,21 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      place_order: {
+        Args: {
+          p_customer_name: string;
+          p_customer_note?: string;
+          p_customer_phone: string;
+          p_delivery_address: string;
+          p_delivery_area: string;
+          p_items?: Json;
+        };
+        Returns: Json;
+      };
+      track_orders_by_phone: {
+        Args: { p_phone: string };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

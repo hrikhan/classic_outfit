@@ -39,6 +39,7 @@ export const HeroSliderBanner: React.FC = () => {
           title: b.title,
           subtitle: b.subtitle,
           image: b.image,
+          mediaType: b.mediaType,
           link: b.ctaLink || "/products",
           linkText: b.ctaText || t("bannerNewCta"),
         }))
@@ -49,6 +50,7 @@ export const HeroSliderBanner: React.FC = () => {
             title: t("bannerNewTitle"),
             subtitle: t("bannerNewSub"),
             image: "/images/three_piece_detail.jpg",
+            mediaType: "image" as const,
             link: "/products",
             linkText: t("bannerNewCta"),
           },
@@ -101,11 +103,24 @@ export const HeroSliderBanner: React.FC = () => {
             key={slide.id}
             className="w-full shrink-0 relative aspect-4/3 sm:aspect-21/9 min-h-[260px] sm:min-h-[380px] max-h-[480px]"
           >
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover object-center"
-            />
+            {slide.mediaType === "video" ? (
+              <video
+                src={slide.image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={slide.title}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <img
+                src={slide.image}
+                alt={slide.title}
+                className="w-full h-full object-cover object-center"
+              />
+            )}
             <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/45 to-transparent" />
             <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent sm:hidden" />
 

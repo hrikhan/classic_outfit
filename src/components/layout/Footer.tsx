@@ -94,6 +94,16 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/track-order" className="hover:text-white">
+                  {t("trackOrder")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-white">
+                  {t("login")}
+                </Link>
+              </li>
+              <li>
                 <Link to="/about" className="hover:text-white">
                   {t("aboutUs")}
                 </Link>
@@ -101,11 +111,6 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/contact" className="hover:text-white">
                   {t("contact")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="hover:text-white">
-                  Admin Panel
                 </Link>
               </li>
             </ul>

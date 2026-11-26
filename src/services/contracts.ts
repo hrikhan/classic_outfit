@@ -1,5 +1,6 @@
 import type {
   AdminCategory,
+  AdminOrder,
   AdminProduct,
   AdminReview,
   AuthUser,
@@ -10,9 +11,13 @@ import type {
   FilterState,
   Gender,
   HeroBanner,
+  OrderStatus,
+  PlaceOrderInput,
+  PlaceOrderResult,
   Product,
   ProductInput,
   ReviewInput,
+  TrackedOrder,
 } from "@/types";
 
 export interface UploadImageResult {
@@ -51,10 +56,18 @@ export interface BannerRepository {
   getActiveBanners(): Promise<HeroBanner[]>;
 }
 
+export interface OrderRepository {
+  placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult>;
+  trackOrdersByPhone(phone: string): Promise<TrackedOrder[]>;
+  getMyOrders(): Promise<AdminOrder[]>;
+}
+
 export interface StorageRepository {
   getPublicImageUrl(pathOrUrl: string): string;
   uploadProductImage(file: File, folder?: string): Promise<UploadImageResult>;
   deleteProductImage(pathOrUrl: string): Promise<void>;
+  uploadBannerMedia(file: File, folder?: string): Promise<UploadImageResult>;
+  deleteBannerMedia(pathOrUrl: string): Promise<void>;
 }
 
 export interface AuthRepository {
@@ -79,6 +92,10 @@ export interface AdminRepository {
   getAllBanners(): Promise<HeroBanner[]>;
   saveBanner(input: BannerInput, id?: string): Promise<HeroBanner>;
   deleteBanner(id: string): Promise<void>;
+  getAllOrders(): Promise<AdminOrder[]>;
+  updateOrderStatus(orderId: string, status: OrderStatus): Promise<void>;
+  deleteOrder(orderId: string): Promise<void>;
+  clearDummyProductsAndReviews(): Promise<void>;
   clearCatalogData(): Promise<void>;
 }
 
@@ -87,6 +104,7 @@ export interface BackendAdapter {
   readonly catalog: CatalogRepository;
   readonly reviews: ReviewRepository;
   readonly banners: BannerRepository;
+  readonly orders: OrderRepository;
   readonly storage: StorageRepository;
   readonly auth: AuthRepository;
   readonly admin: AdminRepository;

@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, Upload, Film, Image as ImageIcon } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import { storageService } from "@/services/storageService";
-import { ImageUploader } from "@/components/admin/ImageUploader";
 import type { BannerInput, HeroBanner } from "@/types";
 
 interface BannerManagerProps {
@@ -15,6 +14,7 @@ const EMPTY_BANNER: BannerInput = {
   title: "",
   subtitle: "",
   image: "",
+  mediaType: "image",
   ctaText: "Shop Now",
   ctaLink: "/products",
   sortOrder: 0,
@@ -25,6 +25,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<BannerInput>(EMPTY_BANNER);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +43,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
       title: banner.title,
       subtitle: banner.subtitle ?? "",
       image: banner.image,
+      mediaType: banner.mediaType,
       ctaText: banner.ctaText,
       ctaLink: banner.ctaLink,
       sortOrder: banner.sortOrder,
@@ -51,10 +53,44 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
     setFormOpen(true);
   };
 
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingMedia(true);
+    setError(null);
+    try {
+      const previousUrl = form.image;
+      const uploaded = await storageService.uploadBannerMedia(file, "banners");
+      const mediaType = file.type.startsWith("video/") ? "video" : "image";
+      setForm((prev) => ({
+        ...prev,
+        image: uploaded.url,
+        mediaType,
+      }));
+      if (previousUrl && previousUrl !== uploaded.url) {
+        await storageService.deleteBannerMedia(previousUrl).catch(() => {});
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload banner media.");
+    } finally {
+      setUploadingMedia(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleClearMedia = async () => {
+    const previousUrl = form.image;
+    setForm((prev) => ({ ...prev, image: "", mediaType: "image" }));
+    if (previousUrl) {
+      await storageService.deleteBannerMedia(previousUrl).catch(() => {});
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.image.trim()) {
-      setError("Please upload a banner image.");
+      setError("Please upload a banner image or video.");
       return;
     }
 
@@ -77,7 +113,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
     setError(null);
     try {
       await adminService.deleteBanner(banner.id);
-      await storageService.deleteProductImage(banner.image).catch(() => {});
+      await storageService.deleteBannerMedia(banner.image).catch(() => {});
       await onRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete banner.");
@@ -229,16 +265,70 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
             </div>
           </div>
 
-          <ImageUploader
-            label="Banner Image (Recommended 16:9 wide)"
-            folder="banners"
-            multiple={false}
-            images={form.image ? [form.image] : []}
-            primaryImage={form.image}
-            onChange={(imgs, primary) =>
-              setForm((prev) => ({ ...prev, image: primary || imgs[0] || "" }))
-            }
-          />
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
+                Banner Image or Video (16:9 wide, max 25 MB)
+              </label>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-muted">
+                {form.mediaType === "video" ? (
+                  <>
+                    <Film className="w-3.5 h-3.5 text-brand-accent" /> MP4 / WebM Video
+                  </>
+                ) : (
+                  <>
+                    <ImageIcon className="w-3.5 h-3.5 text-brand-accent" /> Image / Video
+                  </>
+                )}
+              </span>
+            </div>
+
+            {form.image ? (
+              <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-black/95 aspect-16/9 max-h-60">
+                {form.mediaType === "video" ? (
+                  <video
+                    src={form.image}
+                    controls
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={form.image}
+                    alt={form.title || "Banner preview"}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearMedia}
+                  aria-label="Remove banner media"
+                  className="absolute top-2 right-2 p-2 rounded-xl bg-black/75 hover:bg-red-600 text-white transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ) : null}
+
+            <label className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-gray-300 hover:border-brand-accent bg-brand-surface/50 cursor-pointer text-xs sm:text-sm font-semibold text-gray-700 transition-colors min-h-[46px]">
+              <Upload className="w-4 h-4 text-brand-accent" />
+              <span>
+                {uploadingMedia
+                  ? "Uploading media..."
+                  : form.image
+                  ? "Replace Image or Video"
+                  : "Upload Banner Image or Video (JPG, PNG, WebP, MP4, WebM)"}
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"
+                onChange={handleMediaUpload}
+                disabled={uploadingMedia}
+                className="sr-only"
+              />
+            </label>
+          </div>
 
           <div className="flex flex-col sm:flex-row justify-end gap-2.5 pt-2">
             <button
@@ -250,7 +340,7 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingMedia}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-accent text-white text-sm font-bold min-h-[44px] disabled:opacity-60"
             >
               <Check className="w-4 h-4" />
@@ -272,11 +362,27 @@ export const BannerManager: React.FC<BannerManagerProps> = ({ banners, onRefresh
               className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs"
             >
               <div className="relative aspect-16/9 bg-brand-surface">
-                <img
-                  src={banner.image}
-                  alt={banner.title}
-                  className="w-full h-full object-cover"
-                />
+                {banner.mediaType === "video" ? (
+                  <video
+                    src={banner.image}
+                    muted
+                    loop
+                    playsInline
+                    controls
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={banner.image}
+                    alt={banner.title}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+                {banner.mediaType === "video" && (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/75 text-white">
+                    <Film className="w-3 h-3" /> Video
+                  </span>
+                )}
                 {!banner.isActive && (
                   <span className="absolute top-2 right-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/75 text-white">
                     Hidden

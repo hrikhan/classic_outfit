@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   LayoutGrid,
   Package,
+  ShoppingBag,
   MessageSquareQuote,
   Image as ImageIcon,
   LogOut,
@@ -15,23 +16,26 @@ import { adminService } from "@/services/adminService";
 import { AdminAuthView } from "@/components/admin/AdminAuthView";
 import { BannerManager } from "@/components/admin/BannerManager";
 import { CategoryManager } from "@/components/admin/CategoryManager";
+import { OrderManager } from "@/components/admin/OrderManager";
 import { ProductManager } from "@/components/admin/ProductManager";
 import { ReviewManager } from "@/components/admin/ReviewManager";
 import type {
   AdminCategory,
+  AdminOrder,
   AdminProduct,
   AdminReview,
   AuthUser,
   HeroBanner,
 } from "@/types";
 
-type AdminTab = "products" | "categories" | "banners" | "reviews";
+type AdminTab = "orders" | "products" | "categories" | "banners" | "reviews";
 
 export const AdminPage: React.FC = () => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [activeTab, setActiveTab] = useState<AdminTab>("products");
+  const [activeTab, setActiveTab] = useState<AdminTab>("orders");
 
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [banners, setBanners] = useState<HeroBanner[]>([]);
@@ -43,12 +47,14 @@ export const AdminPage: React.FC = () => {
   const loadAdminData = useCallback(async () => {
     setLoadError(null);
     try {
-      const [cats, prods, bans, revs] = await Promise.all([
+      const [ords, cats, prods, bans, revs] = await Promise.all([
+        adminService.getAllOrders(),
         adminService.getAllCategories(),
         adminService.getAllProducts(),
         adminService.getAllBanners(),
         adminService.getAllReviews(),
       ]);
+      setOrders(ords);
       setCategories(cats);
       setProducts(prods);
       setBanners(bans);
@@ -86,13 +92,15 @@ export const AdminPage: React.FC = () => {
     let active = true;
 
     Promise.all([
+      adminService.getAllOrders(),
       adminService.getAllCategories(),
       adminService.getAllProducts(),
       adminService.getAllBanners(),
       adminService.getAllReviews(),
     ])
-      .then(([cats, prods, bans, revs]) => {
+      .then(([ords, cats, prods, bans, revs]) => {
         if (!active) return;
+        setOrders(ords);
         setCategories(cats);
         setProducts(prods);
         setBanners(bans);
@@ -115,6 +123,24 @@ export const AdminPage: React.FC = () => {
   }, [user]);
 
   const loadingData = user?.role === "admin" && loadedUserId !== user.id;
+
+  const handleClearProductsAndReviews = async () => {
+    const confirmed = window.confirm(
+      "Remove all dummy products and customer reviews while keeping your categories? This cannot be undone."
+    );
+    if (!confirmed) return;
+
+    setClearingDb(true);
+    setLoadError(null);
+    try {
+      await adminService.clearDummyProductsAndReviews();
+      await loadAdminData();
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Failed to clear products.");
+    } finally {
+      setClearingDb(false);
+    }
+  };
 
   const handleClearDatabase = async () => {
     const confirmed = window.confirm(
@@ -146,6 +172,7 @@ export const AdminPage: React.FC = () => {
     return <AdminAuthView user={user} onAuthenticated={setUser} />;
   }
 
+  const hasDummyProductsOrReviews = products.length > 0 || reviews.length > 0;
   const hasAnyRows =
     products.length > 0 ||
     categories.length > 0 ||
@@ -169,6 +196,20 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {hasDummyProductsOrReviews && (
+              <button
+                type="button"
+                onClick={handleClearProductsAndReviews}
+                disabled={clearingDb}
+                title="Remove dummy products & reviews (keep categories)"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 min-h-[40px] disabled:opacity-60"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  {clearingDb ? "Clearing..." : "Clear Products"}
+                </span>
+              </button>
+            )}
             {hasAnyRows && (
               <button
                 type="button"
@@ -178,9 +219,7 @@ export const AdminPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 min-h-[40px] disabled:opacity-60"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">
-                  {clearingDb ? "Clearing..." : "Clear DB"}
-                </span>
+                <span className="hidden md:inline">Clear All</span>
               </button>
             )}
             <Link
@@ -204,6 +243,7 @@ export const AdminPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-3">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             {[
+              { id: "orders", label: `Orders (${orders.length})`, icon: ShoppingBag },
               { id: "products", label: `Products (${products.length})`, icon: Package },
               { id: "categories", label: `Categories (${categories.length})`, icon: LayoutGrid },
               { id: "banners", label: `Banners (${banners.length})`, icon: ImageIcon },
@@ -242,6 +282,8 @@ export const AdminPage: React.FC = () => {
           <div className="py-20 flex justify-center">
             <div className="w-9 h-9 border-3 border-brand-accent border-t-transparent rounded-full animate-spin" />
           </div>
+        ) : activeTab === "orders" ? (
+          <OrderManager orders={orders} onRefresh={loadAdminData} />
         ) : activeTab === "products" ? (
           <ProductManager
             products={products}
